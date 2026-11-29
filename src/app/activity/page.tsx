@@ -200,16 +200,18 @@ function FilterSelect({
 }
 
 /** Aggregate repeated tool calls into one badge per tool, e.g. "Searched the web ×3". */
-function aggregateTools(tools: AgentRun["tool_calls"]): { key: string; label: string; count: number; error: boolean }[] {
-  const map = new Map<string, { label: string; count: number; error: boolean }>();
+function aggregateTools(
+  tools: AgentRun["tool_calls"],
+): { key: string; label: string; count: number; failed: number }[] {
+  const map = new Map<string, { label: string; count: number; failed: number }>();
   for (const tool of tools) {
-    const label = getToolLabel(tool.name).past;
     const existing = map.get(tool.name);
+    const failed = tool.status === "error" ? 1 : 0;
     if (existing) {
       existing.count += 1;
-      existing.error = existing.error || tool.status === "error";
+      existing.failed += failed;
     } else {
-      map.set(tool.name, { label, count: 1, error: tool.status === "error" });
+      map.set(tool.name, { label: getToolLabel(tool.name).past, count: 1, failed });
     }
   }
   return [...map.entries()].map(([key, v]) => ({ key, ...v }));
@@ -305,14 +307,20 @@ function ActivityRow({ run }: { run: ActivityRun }) {
               key={`${run.id}-tool-${tool.key}`}
               className={cn(
                 "rounded-full border px-2 py-0.5 text-[11px]",
-                tool.error
+                tool.failed === tool.count
                   ? "border-red-300/60 bg-red-50 text-red-600 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-400"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300",
+                  : tool.failed
+                    ? "border-amber-300/60 bg-amber-50 text-amber-700 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-400"
+                    : "border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-300",
               )}
             >
               {tool.label}
               {tool.count > 1 ? ` ×${tool.count}` : ""}
-              {tool.error ? " (failed)" : ""}
+              {tool.failed === 0
+                ? ""
+                : tool.failed === tool.count
+                  ? " (failed)"
+                  : ` · ${tool.failed} failed`}
             </span>
           ))}
         </div>

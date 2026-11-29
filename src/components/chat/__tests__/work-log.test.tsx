@@ -25,6 +25,33 @@ describe("buildWorkLogSteps", () => {
     expect(steps[0].detail).toBe("chip earnings this week");
   });
 
+  it("reports a partial read failure as done, with the count and reason", () => {
+    const steps = buildWorkLogSteps([
+      trace("1", "web_fetch", "done"),
+      trace("2", "web_fetch", "done"),
+      {
+        ...trace("3", "web_fetch", "error"),
+        result: JSON.stringify({ success: false, error: "the site blocked automated access (403)" }),
+      },
+    ]);
+    expect(steps).toEqual([
+      {
+        id: "1",
+        status: "done",
+        label: "Read 2 of 3 sources",
+        detail: "1 couldn't be opened — the site blocked automated access (403)",
+      },
+    ]);
+  });
+
+  it("marks a group failed only when every call failed", () => {
+    const steps = buildWorkLogSteps([
+      trace("1", "web_fetch", "error"),
+      trace("2", "web_fetch", "error"),
+    ]);
+    expect(steps[0]).toMatchObject({ status: "error", label: "Couldn't read 2 sources" });
+  });
+
   it("folds sub-agent calls into their parent", () => {
     const steps = buildWorkLogSteps([
       trace("1", "delegate_task", "running"),

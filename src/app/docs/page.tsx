@@ -758,7 +758,8 @@ function WysiwygPane({
     immediatelyRender: false,
     extensions: [
       StarterKit,
-      MarkdownExtension.configure({ html: false, transformPastedText: true }),
+      // linkify: bare URLs (e.g. a Sources list) become clickable links.
+      MarkdownExtension.configure({ html: false, transformPastedText: true, linkify: true }),
       Table.configure({ resizable: false }),
       TableRow,
       TableHeader,
@@ -1127,7 +1128,8 @@ function WysiwygPane({
           .wysiwyg-editor th { border: 1px solid rgba(113,113,122,0.3); padding: 0.5rem 0.75rem; text-align: left; font-weight: 600; background: rgba(113,113,122,0.08); }
           .wysiwyg-editor td { border: 1px solid rgba(113,113,122,0.3); padding: 0.5rem 0.75rem; }
           .wysiwyg-editor hr { border: none; border-top: 1px solid rgba(113,113,122,0.2); margin: 1.25rem 0; }
-          .wysiwyg-editor a { color: #0d9488; text-decoration: underline; }
+          .wysiwyg-editor a { color: var(--color-brand-700); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; cursor: pointer; }
+          .dark .wysiwyg-editor a { color: var(--color-brand-300); }
           .wysiwyg-editor strong { font-weight: 600; }
           .wysiwyg-editor .is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; color: #a1a1aa; pointer-events: none; height: 0; }
         `}</style>

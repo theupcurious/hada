@@ -51,24 +51,22 @@ export function createWebFetchTool(): AgentTool {
         const signal = AbortSignal.any(signals);
 
         // Redirects are re-validated per hop so a public URL can't bounce to an
-        // internal address.
-        const response = await fetchPublicUrl(url.toString(), {
-          signal,
-          headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-            "Accept-Encoding": "gzip, deflate, br",
-            "Cache-Control": "no-cache",
-            "Upgrade-Insecure-Requests": "1",
-          },
-        });
+        // internal address. Some CDNs/WAFs reset the connection when a non-browser
+        // client presents a browser User-Agent (TLS fingerprint mismatch), so a
+        // transport-level failure gets one retry with a plain agent string.
+        let response: Response;
+        try {
+          response = await fetchPublicUrl(url.toString(), { signal, headers: BROWSER_HEADERS });
+        } catch (error) {
+          if (error instanceof UnsafeUrlError || isAbortError(error)) throw error;
+          response = await fetchPublicUrl(url.toString(), { signal, headers: PLAIN_HEADERS });
+        }
 
         if (!response.ok) {
           return JSON.stringify({
             success: false,
-            error: `fetch failed (${response.status})`,
+            url: url.toString(),
+            error: describeHttpFailure(response.status),
           });
         }
 
@@ -86,20 +84,58 @@ export function createWebFetchTool(): AgentTool {
         });
       } catch (error) {
         if (error instanceof UnsafeUrlError) {
-          return JSON.stringify({ success: false, error: error.message });
+          return JSON.stringify({ success: false, url: url.toString(), error: error.message });
         }
         if (isAbortError(error)) {
           // Re-throw only if the agent itself was cancelled, not a local timeout.
           if (options?.signal?.aborted) throw error;
-          return JSON.stringify({ success: false, error: "fetch timed out" });
+          return JSON.stringify({ success: false, url: url.toString(), error: "the site took too long to respond" });
         }
         return JSON.stringify({
           success: false,
-          error: error instanceof Error ? error.message : "fetch failed",
+          url: url.toString(),
+          error: describeTransportFailure(error),
         });
       }
     },
   };
+}
+
+const BROWSER_HEADERS: Record<string, string> = {
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9",
+  "Accept-Encoding": "gzip, deflate, br",
+  "Cache-Control": "no-cache",
+  "Upgrade-Insecure-Requests": "1",
+};
+
+const PLAIN_HEADERS: Record<string, string> = {
+  "User-Agent": "HadaBot/1.0",
+  Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "en-US,en;q=0.9",
+};
+
+/** A short, human-readable reason — this text surfaces in the work log and Activity. */
+export function describeHttpFailure(status: number): string {
+  if (status === 401 || status === 403) return `the site blocked automated access (${status})`;
+  if (status === 404 || status === 410) return `page not found (${status})`;
+  if (status === 429) return "the site is rate-limiting requests (429)";
+  if (status >= 500) return `the site returned a server error (${status})`;
+  return `the site returned HTTP ${status}`;
+}
+
+export function describeTransportFailure(error: unknown): string {
+  const cause = error instanceof Error ? (error as Error & { cause?: { code?: unknown } }).cause : undefined;
+  const code = typeof cause?.code === "string" ? cause.code : "";
+  if (code === "ENOTFOUND" || code === "EAI_AGAIN") return "the site's address could not be found";
+  if (code === "ECONNREFUSED") return "the site refused the connection";
+  if (code === "ECONNRESET" || code.startsWith("ERR_HTTP2") || code === "UND_ERR_SOCKET") {
+    return "the site closed the connection (likely blocks automated access)";
+  }
+  if (code.startsWith("ERR_TLS") || code.includes("CERT")) return "the site's security certificate could not be verified";
+  return "the site could not be reached";
 }
 
 function htmlToText(html: string): string {

@@ -1803,6 +1803,14 @@ function ChatPageContent() {
     eventOrderRef.current = 0;
 
     const processStreamEvent = (event: Record<string, unknown>) => {
+      // Snapshot the target id for this event. `setMessages` updaters can run
+      // lazily (after this function returns), and several branches reassign
+      // `currentAssistantId` to the server id right after queueing an update —
+      // an updater that read the live variable would then look for the *new*
+      // id, never find the temp row, and leave it stuck on "Starting…" while
+      // every later event (and background-job poll) targets a row that isn't
+      // in the list.
+      const eventAssistantId = currentAssistantId;
       if (event.type === "complete") {
         receivedTerminalEvent = true;
         // Drain any tokens still buffered so the visible content already equals
@@ -1835,7 +1843,7 @@ function ChatPageContent() {
             if (userMessageId && msg.id === userMessageId) {
               return { ...msg, id: String(event.userMessageId ?? userMessageId) };
             }
-            if (msg.id === currentAssistantId) {
+            if (msg.id === eventAssistantId) {
               const streamed = msg.content + pendingTail;
               // Keep the already-rendered streamed text when the server's final
               // text matches it (ignoring trailing whitespace) so React doesn't
@@ -1890,7 +1898,7 @@ function ChatPageContent() {
           typeof event.content === "string" && event.content.length > 0 ? event.content : null;
         setMessages((prev) =>
           prev.map((msg) =>
-            msg.id === currentAssistantId
+            msg.id === eventAssistantId
               ? {
                   ...msg,
                   content: terminal ?? msg.content,
@@ -1913,7 +1921,7 @@ function ChatPageContent() {
         pendingTokensRef.current.delete(currentAssistantId);
         setMessages((prev) =>
           prev.map((msg) =>
-            msg.id === currentAssistantId
+            msg.id === eventAssistantId
               ? {
                   ...msg,
                   id: realAssistantId,
@@ -1931,7 +1939,7 @@ function ChatPageContent() {
         const suggestions = Array.isArray(event.suggestions) ? (event.suggestions as string[]) : [];
         setMessages((prev) =>
           prev.map((msg) =>
-            msg.id === currentAssistantId
+            msg.id === eventAssistantId
               ? {
                   ...msg,
                   followUpSuggestions: suggestions,
@@ -1945,7 +1953,7 @@ function ChatPageContent() {
         pendingTokensRef.current.delete(currentAssistantId);
         setMessages((prev) =>
           prev.map((msg) =>
-            msg.id === currentAssistantId
+            msg.id === eventAssistantId
               ? {
                   ...msg,
                   content: String(event.message ?? copy.defaultErrorMessage),
@@ -1968,7 +1976,7 @@ function ChatPageContent() {
             if (userMessageId && msg.id === userMessageId) {
               return { ...msg, id: String(event.userMessageId ?? userMessageId) };
             }
-            if (msg.id === currentAssistantId) {
+            if (msg.id === eventAssistantId) {
               return {
                 ...msg,
                 id: realAssistantId,

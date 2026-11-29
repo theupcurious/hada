@@ -26,31 +26,66 @@ function argSummary(trace: TraceEvent): string | undefined {
   return text.length > 48 ? `${text.slice(0, 47)}…` : text;
 }
 
+/** The tool's own error text, if its JSON result carries one. */
+export function traceErrorReason(trace: TraceEvent): string | undefined {
+  if (trace.status !== "error" || !trace.result) return undefined;
+  try {
+    const parsed = JSON.parse(trace.result) as { error?: unknown };
+    return typeof parsed.error === "string" && parsed.error.trim() ? parsed.error.trim() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Collapse the trace stream into readable steps: consecutive calls to the same
  * tool become one row ("Read 4 sources"), delegated sub-agent calls are folded
  * into their parent, and each row is running until every call in it finishes.
+ * A row only shows as failed when every call in it failed; a partial failure
+ * ("Read 3 of 4 sources") stays done and names what went wrong in its detail.
  */
 export function buildWorkLogSteps(traces: readonly TraceEvent[]): WorkLogStep[] {
-  const steps: Array<WorkLogStep & { name: string; count: number }> = [];
+  const steps: Array<{ id: string; name: string; detail?: string; calls: TraceEvent[] }> = [];
   for (const trace of traces) {
     if (trace.agentName) continue;
     const last = steps[steps.length - 1];
     if (last && last.name === trace.name) {
-      last.count += 1;
-      if (trace.status === "running") last.status = "running";
-      else if (trace.status === "error" && last.status !== "running") last.status = "error";
+      last.calls.push(trace);
       continue;
     }
-    steps.push({ id: trace.callId, name: trace.name, count: 1, status: trace.status, label: "", detail: argSummary(trace) });
+    steps.push({ id: trace.callId, name: trace.name, detail: argSummary(trace), calls: [trace] });
   }
-  return steps.map(({ name, count, ...step }) => {
-    const label = getToolLabel(name);
+
+  return steps.map(({ id, name, detail, calls }) => {
+    const count = calls.length;
+    const failed = calls.filter((call) => call.status === "error");
+    const running = calls.some((call) => call.status === "running");
+    const status: WorkLogStep["status"] = running ? "running" : failed.length === count ? "error" : "done";
+    const reason = failed.map(traceErrorReason).find(Boolean);
+    const failureDetail = failed.length
+      ? count > 1
+        ? `${failed.length} couldn't be opened${reason ? ` — ${reason}` : ""}`
+        : reason
+      : undefined;
+
     if (name === "web_fetch" && count > 1) {
-      return { ...step, label: step.status === "running" ? `Reading ${count} sources` : `Read ${count} sources`, detail: undefined };
+      const ok = count - failed.length;
+      const label = running
+        ? `Reading ${count} sources`
+        : failed.length && ok > 0
+          ? `Read ${ok} of ${count} sources`
+          : failed.length
+            ? `Couldn't read ${count} sources`
+            : `Read ${count} sources`;
+      return { id, status, label, detail: running ? undefined : failureDetail };
     }
-    const text = step.status === "running" ? label.present : label.past;
-    return { ...step, label: count > 1 ? `${text} (${count}×)` : text, detail: count > 1 ? undefined : step.detail };
+
+    const label = getToolLabel(name);
+    const text = running ? label.present : label.past;
+    if (count > 1) {
+      return { id, status, label: `${text} (${count}×)`, detail: running ? undefined : failureDetail };
+    }
+    return { id, status, label: text, detail: failureDetail ?? detail };
   });
 }
 
@@ -95,7 +130,7 @@ export function WorkLog({ traces, pills }: { traces: readonly TraceEvent[]; pill
             )}
           </span>
           <span className="min-w-0 shrink-0">{step.label}</span>
-          {step.detail ? <span className="min-w-0 flex-1 truncate text-xs font-normal text-zinc-500 dark:text-zinc-400">{step.detail}</span> : null}
+          {step.detail ? <span title={step.detail} className="min-w-0 flex-1 truncate text-xs font-normal text-zinc-500 dark:text-zinc-400">{step.detail}</span> : null}
           <span className="sr-only">{step.status === "running" ? "in progress" : step.status === "error" ? "failed" : "done"}</span>
         </motion.li>
       ))}

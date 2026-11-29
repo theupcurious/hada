@@ -178,127 +178,128 @@ export function TasksTab() {
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{copy.subtitle}</p>
       </div>
 
-      {/* Active workflows first, so existing automations are visible on arrival. */}
-      {(loading || tasks.length > 0) && (
-        <div className="space-y-3">
-          <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{copy.activeWorkflows}</h2>
+      {/* Active workflows first, so existing automations are visible on arrival.
+          Always rendered: with no workflows it says so (and surfaces load errors)
+          instead of leaving only the template gallery, which reads as "my
+          workflows aren't listed anywhere". */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{copy.activeWorkflows}</h2>
 
-          {loading && <p className="text-sm text-zinc-400">{copy.loadingTasks}</p>}
+        {loading && <p className="text-sm text-zinc-400">{copy.loadingTasks}</p>}
 
-          {error && (
-            <Card className="border-red-200 dark:border-red-900">
-              <CardContent className="pt-6">
-                <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-              </CardContent>
-            </Card>
-          )}
+        {error && (
+          <Card className="border-red-200 dark:border-red-900">
+            <CardContent className="pt-6">
+              <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+            </CardContent>
+          </Card>
+        )}
 
-          {tasks.map((task) => (
-            <Card key={task.id} className={task.enabled ? "" : "opacity-60"}>
-              <CardHeader className="pb-3">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <CardTitle className="text-base font-medium">{task.description}</CardTitle>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className="text-[11px]">
-                        {describeSchedule(task, tz, copy)}
-                      </Badge>
-                      {task.next_run_at && task.enabled && (
-                        <span className="text-xs text-zinc-500 dark:text-zinc-400">
-                          {copy.next}: {formatNextRun(task.next_run_at, copy)}
-                        </span>
-                      )}
-                      {!task.enabled && <span className="text-xs text-zinc-400">{copy.paused}</span>}
-                    </div>
-                    {task.cron_expression && (
-                      <details className="mt-1.5 text-xs text-zinc-400">
-                        <summary className="cursor-pointer select-none">{copy.advanced}</summary>
-                        <code className="mt-1 inline-block rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] dark:bg-zinc-800">
-                          {task.cron_expression} (UTC)
-                        </code>
-                      </details>
+        {tasks.map((task) => (
+          <Card key={task.id} className={task.enabled ? "" : "opacity-60"}>
+            <CardHeader className="pb-3">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <CardTitle className="text-base font-medium">{task.description}</CardTitle>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="text-[11px]">
+                      {describeSchedule(task, tz, copy)}
+                    </Badge>
+                    {task.next_run_at && task.enabled && (
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400">
+                        {copy.next}: {formatNextRun(task.next_run_at, copy)}
+                      </span>
                     )}
+                    {!task.enabled && <span className="text-xs text-zinc-400">{copy.paused}</span>}
                   </div>
-                  <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={Boolean(pending[task.id]) || Boolean(task.execution_token && task.execution_started_at && Date.now() - new Date(task.execution_started_at).getTime() < 600_000)}
-                      onClick={() => void handleRunNow(task.id)}
-                    >
-                      {pending[task.id] === "run" || Boolean(task.execution_token && task.execution_started_at && Date.now() - new Date(task.execution_started_at).getTime() < 600_000) ? "Running…" : copy.runNow}
-                    </Button>
-                    <Button variant="outline" size="sm" disabled={Boolean(pending[task.id])} onClick={() => void handleToggle(task)}>
-                      {task.enabled ? copy.pause : copy.resume}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={Boolean(pending[task.id])}
-                      onClick={() => setEditingId((id) => (id === task.id ? null : task.id))}
-                    >
-                      {copy.edit}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-red-500 hover:text-red-600 dark:text-red-400"
-                      disabled={Boolean(pending[task.id])}
-                      onClick={() => setTaskToDelete(task.id)}
-                    >
-                      {copy.delete}
-                    </Button>
-                  </div>
+                  {task.cron_expression && (
+                    <details className="mt-1.5 text-xs text-zinc-400">
+                      <summary className="cursor-pointer select-none">{copy.advanced}</summary>
+                      <code className="mt-1 inline-block rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] dark:bg-zinc-800">
+                        {task.cron_expression} (UTC)
+                      </code>
+                    </details>
+                  )}
                 </div>
-              </CardHeader>
+                <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={Boolean(pending[task.id]) || Boolean(task.execution_token && task.execution_started_at && Date.now() - new Date(task.execution_started_at).getTime() < 600_000)}
+                    onClick={() => void handleRunNow(task.id)}
+                  >
+                    {pending[task.id] === "run" || Boolean(task.execution_token && task.execution_started_at && Date.now() - new Date(task.execution_started_at).getTime() < 600_000) ? "Running…" : copy.runNow}
+                  </Button>
+                  <Button variant="outline" size="sm" disabled={Boolean(pending[task.id])} onClick={() => void handleToggle(task)}>
+                    {task.enabled ? copy.pause : copy.resume}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={Boolean(pending[task.id])}
+                    onClick={() => setEditingId((id) => (id === task.id ? null : task.id))}
+                  >
+                    {copy.edit}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-500 hover:text-red-600 dark:text-red-400"
+                    disabled={Boolean(pending[task.id])}
+                    onClick={() => setTaskToDelete(task.id)}
+                  >
+                    {copy.delete}
+                  </Button>
+                </div>
+              </div>
+            </CardHeader>
 
-              <CardContent className="space-y-3 pt-0">
-                {editingId === task.id ? (
-                  <WorkflowEditor
-                    task={task}
-                    spaces={spaces}
-                    copy={copy}
-                    onCancel={() => setEditingId(null)}
-                    onSave={(updates) => saveEdit(task.id, updates)}
-                  />
-                ) : null}
+            <CardContent className="space-y-3 pt-0">
+              {editingId === task.id ? (
+                <WorkflowEditor
+                  task={task}
+                  spaces={spaces}
+                  copy={copy}
+                  onCancel={() => setEditingId(null)}
+                  onSave={(updates) => saveEdit(task.id, updates)}
+                />
+              ) : null}
 
-                {(pending[task.id] || outcomes[task.id]) && (
-                  <div>
-                    <p role={outcomes[task.id]?.failed ? "alert" : "status"} className={outcomes[task.id]?.failed ? "text-sm text-red-600 dark:text-red-400" : "text-sm text-zinc-500"}>
-                      {pending[task.id] === "run" ? "Running your workflow. This can take a few minutes…" : pending[task.id] ? "Updating workflow…" : outcomes[task.id]?.message}
-                    </p>
-                    {!pending[task.id] && outcomes[task.id]?.resultUrl && (
-                      <Link className="mt-2 inline-block text-sm text-brand-700 underline dark:text-brand-300" href={outcomes[task.id].resultUrl!}>
-                        {copy.openResult}
-                      </Link>
-                    )}
-                  </div>
-                )}
+              {(pending[task.id] || outcomes[task.id]) && (
+                <div>
+                  <p role={outcomes[task.id]?.failed ? "alert" : "status"} className={outcomes[task.id]?.failed ? "text-sm text-red-600 dark:text-red-400" : "text-sm text-zinc-500"}>
+                    {pending[task.id] === "run" ? "Running your workflow. This can take a few minutes…" : pending[task.id] ? "Updating workflow…" : outcomes[task.id]?.message}
+                  </p>
+                  {!pending[task.id] && outcomes[task.id]?.resultUrl && (
+                    <Link className="mt-2 inline-block text-sm text-brand-700 underline dark:text-brand-300" href={outcomes[task.id].resultUrl!}>
+                      {copy.openResult}
+                    </Link>
+                  )}
+                </div>
+              )}
 
-                <RunHistory taskId={task.id} tz={tz} copy={copy} />
-              </CardContent>
-            </Card>
-          ))}
+              <RunHistory taskId={task.id} tz={tz} copy={copy} />
+            </CardContent>
+          </Card>
+        ))}
 
-          {!loading && !error && tasks.length === 0 && (
-            <Card>
-              <CardContent className="py-8 text-center">
-                <p className="text-sm text-zinc-500 dark:text-zinc-400">{copy.noTasksYet}</p>
-                <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{copy.noTasksHint}</p>
-              </CardContent>
-            </Card>
-          )}
+        {!loading && !error && tasks.length === 0 && (
+          <Card>
+            <CardContent className="py-8 text-center">
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">{copy.noTasksYet}</p>
+              <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">{copy.noTasksHint}</p>
+            </CardContent>
+          </Card>
+        )}
 
-          {!loading && tasks.length > 0 && (
-            <div className="flex justify-end">
-              <Button variant="outline" size="sm" onClick={() => void loadTasks()} disabled={loading}>
-                {loading ? copy.refreshing : copy.refresh}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+        {!loading && tasks.length > 0 && (
+          <div className="flex justify-end">
+            <Button variant="outline" size="sm" onClick={() => void loadTasks()} disabled={loading}>
+              {loading ? copy.refreshing : copy.refresh}
+            </Button>
+          </div>
+        )}
+      </div>
 
       {/* Template gallery below the active list. */}
       <div>
