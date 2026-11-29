@@ -24,7 +24,8 @@ import { CommandPalette, type CommandItem } from "@/components/chat/command-pale
 import type { WelcomeStarterAction } from "@/components/chat/welcome-starter-actions";
 import type { WelcomeRecentDocItem } from "@/components/chat/welcome-recent-docs";
 import { ThreadStarters } from "@/components/chat/thread-starters";
-import type { TaskPlan, UserSettings } from "@/lib/types/database";
+import type { TaskPlan, UnreadSourceInfo, UserSettings } from "@/lib/types/database";
+import { parseUnreadSources } from "@/lib/chat/sources";
 import type { ChatCard } from "@/lib/types/cards";
 import { takePendingTask } from "@/lib/pending-task";
 import type { StreamingSegment } from "@/components/chat/streaming-message";
@@ -64,6 +65,7 @@ interface Message {
     };
   };
   followUpSuggestions?: string[];
+  unreadSources?: UnreadSourceInfo[];
   feedback?: {
     value?: "up" | "down";
     updated_at?: string;
@@ -100,6 +102,7 @@ interface ApiMessage {
       };
     };
     followUpSuggestions?: unknown;
+    unreadSources?: unknown;
     feedback?: {
       value?: unknown;
       updated_at?: unknown;
@@ -129,6 +132,7 @@ interface BackgroundJobPollResponse {
       };
       cards?: ChatCard[];
       followUpSuggestions?: unknown;
+      unreadSources?: unknown;
       gatewayError?: { code?: string; message?: string };
     } | null;
   } | null;
@@ -811,6 +815,7 @@ function ChatPageContent() {
     followUpSuggestions: Array.isArray(msg.metadata?.followUpSuggestions)
       ? msg.metadata.followUpSuggestions.filter((value): value is string => typeof value === "string")
       : undefined,
+    unreadSources: parseUnreadSources(msg.metadata?.unreadSources),
     feedback:
       msg.metadata?.feedback && typeof msg.metadata.feedback === "object"
         ? {
@@ -879,6 +884,7 @@ function ChatPageContent() {
               content: savedMessage.content,
               cards: Array.isArray(metadata?.cards) ? metadata.cards : message.cards,
               followUpSuggestions: followUpSuggestions ?? message.followUpSuggestions,
+              unreadSources: parseUnreadSources(metadata?.unreadSources) ?? message.unreadSources,
               confirmation: metadata?.confirmation?.pending
                 ? {
                     pending: true,
@@ -1322,6 +1328,7 @@ function ChatPageContent() {
                 (v): v is string => typeof v === "string",
               )
             : message.followUpSuggestions,
+          unreadSources: parseUnreadSources(data.assistantMessage?.metadata?.unreadSources) ?? message.unreadSources,
           backgroundJob: {
             id: jobId,
             status: data.job!.status,
@@ -1935,6 +1942,14 @@ function ChatPageContent() {
         currentAssistantId = realAssistantId;
         activeAssistantMessageIdRef.current = currentAssistantId;
         requestStreamFollow();
+      } else if (event.type === "unread_sources") {
+        const unreadSources = parseUnreadSources(event.sources);
+        if (unreadSources) {
+          setMessages((prev) =>
+            prev.map((msg) => (msg.id === eventAssistantId ? { ...msg, unreadSources } : msg)),
+          );
+          requestStreamFollow();
+        }
       } else if (event.type === "follow_up_suggestions") {
         const suggestions = Array.isArray(event.suggestions) ? (event.suggestions as string[]) : [];
         setMessages((prev) =>

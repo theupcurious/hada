@@ -46,7 +46,7 @@ export const webSearchManifest: ToolManifest = {
   },
 };
 
-export function createWebSearchTool(context?: Pick<ToolContext, "timezone">): AgentTool {
+export function createWebSearchTool(context?: Pick<ToolContext, "timezone" | "sources">): AgentTool {
   return {
     name: webSearchManifest.name,
     description: webSearchManifest.description,
@@ -83,6 +83,9 @@ export function createWebSearchTool(context?: Pick<ToolContext, "timezone">): Ag
           results = await searchTavily(searchContext, maxResults, apiKey, options?.signal);
         }
 
+        context?.sources?.recordSearchResults(results);
+        const dateNote = describePastDates(query, new Date(), context?.timezone);
+
         void recordUsage({
           kind: "web_search",
           purpose: "web_search",
@@ -96,6 +99,7 @@ export function createWebSearchTool(context?: Pick<ToolContext, "timezone">): Ag
           query,
           effective_query: searchContext.effectiveQuery,
           freshness_sensitive: searchContext.freshnessSensitive,
+          ...(dateNote ? { date_note: dateNote } : {}),
           results: results.map((result, index) => ({
             rank: index + 1,
             title: clampText(result.title, MAX_TITLE_CHARS),
@@ -351,4 +355,56 @@ function firstString(record: Record<string, unknown>, fields?: string[]): string
   }
 
   return null;
+}
+
+const MONTH_NAMES = [
+  "january", "february", "march", "april", "may", "june",
+  "july", "august", "september", "october", "november", "december",
+];
+const MONTH_YEAR_PATTERN =
+  /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(20\d{2})\b/gi;
+
+/**
+ * When a query names a month that has already passed (e.g. "April 2026" in
+ * November 2026), tell the model so it doesn't present last season's facts
+ * as the upcoming one. Past data is often the best evidence available, so
+ * this informs rather than forbids.
+ */
+export function describePastDates(query: string, now: Date, timezone?: string | null): string | null {
+  const { year: currentYear, month: currentMonth } = localYearMonth(now, timezone);
+  const past: Array<{ text: string; month: number; year: number }> = [];
+
+  for (const match of query.matchAll(MONTH_YEAR_PATTERN)) {
+    const month = MONTH_NAMES.findIndex((name) => name.startsWith(match[1].toLowerCase().slice(0, 3)));
+    const year = Number(match[2]);
+    if (month < 0) continue;
+    if (year < currentYear || (year === currentYear && month < currentMonth)) {
+      past.push({ text: match[0], month, year });
+    }
+  }
+  if (!past.length) return null;
+
+  const first = past[0];
+  const nextYear = first.month < currentMonth ? currentYear + 1 : currentYear;
+  const monthLabel = MONTH_NAMES[first.month][0].toUpperCase() + MONTH_NAMES[first.month].slice(1);
+  return (
+    `Today is ${formatSearchDate(now, timezone)}. "${first.text}" is in the past. ` +
+    `That's fine as reference data, but if the user is planning ahead, label these results as past ` +
+    `and give dates for the next occurrence (${monthLabel} ${nextYear}).`
+  );
+}
+
+function localYearMonth(now: Date, timezone?: string | null): { year: number; month: number } {
+  const read = (tz: string) => {
+    const parts = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "numeric", timeZone: tz }).formatToParts(now);
+    return {
+      year: Number(parts.find((part) => part.type === "year")?.value),
+      month: Number(parts.find((part) => part.type === "month")?.value) - 1,
+    };
+  };
+  try {
+    return read(timezone || "UTC");
+  } catch {
+    return read("UTC");
+  }
 }

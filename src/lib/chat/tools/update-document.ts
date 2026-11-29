@@ -1,6 +1,7 @@
 import type { AgentTool } from "@/lib/chat/agent-loop";
 import type { ToolManifest } from "@/lib/chat/tools/tool-registry";
 import type { ToolContext } from "@/lib/chat/tools/types";
+import { annotateSources, SOURCE_LABEL_NOTE } from "@/lib/chat/sources";
 import { decodeIdentifierEntities } from "@/lib/docs/decode-entities";
 
 export const updateDocumentManifest: ToolManifest = {
@@ -47,8 +48,23 @@ export function createUpdateDocumentTool(context: ToolContext): AgentTool {
         updated_at: new Date().toISOString(),
       };
 
+      let annotated = 0;
       if (typeof args.content === "string") {
-        updates.content = args.content;
+        // Carry earlier runs' source labels over by URL; this run's ledger
+        // only knows about pages fetched now.
+        const { data: existing } = await context.supabase
+          .from("documents")
+          .select("content")
+          .eq("id", id)
+          .eq("user_id", context.userId)
+          .maybeSingle();
+        const result = annotateSources(
+          args.content,
+          context.sources,
+          (existing as { content?: string | null } | null)?.content ?? null,
+        );
+        updates.content = result.content;
+        annotated = result.annotated;
       }
 
       if (typeof args.title === "string") {
@@ -76,6 +92,7 @@ export function createUpdateDocumentTool(context: ToolContext): AgentTool {
         title: data.title,
         status: "updated",
         url: `/docs?id=${data.id}`,
+        ...(annotated ? { sources_labelled: annotated, note: SOURCE_LABEL_NOTE } : {}),
       });
     },
   };

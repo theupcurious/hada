@@ -1,6 +1,7 @@
 import type { AgentTool } from "@/lib/chat/agent-loop";
 import type { ToolManifest } from "@/lib/chat/tools/tool-registry";
 import type { ToolContext } from "@/lib/chat/tools/types";
+import { annotateSources, SOURCE_LABEL_NOTE } from "@/lib/chat/sources";
 import { decodeIdentifierEntities } from "@/lib/docs/decode-entities";
 
 export const createDocumentManifest: ToolManifest = {
@@ -37,7 +38,7 @@ export function createCreateDocumentTool(context: ToolContext): AgentTool {
     parameters: createDocumentManifest.parameters,
     async execute(args) {
       const title = decodeIdentifierEntities(String(args.title ?? "Untitled").trim()) || "Untitled";
-      const content = String(args.content ?? "");
+      const { content, annotated } = annotateSources(String(args.content ?? ""), context.sources);
       const folder = args.folder
         ? decodeIdentifierEntities(String(args.folder).trim()) || null
         : null;
@@ -62,6 +63,7 @@ export function createCreateDocumentTool(context: ToolContext): AgentTool {
         title: data.title,
         status: "created",
         url: `/docs?id=${data.id}`,
+        ...(annotated ? { sources_labelled: annotated, note: SOURCE_LABEL_NOTE } : {}),
       });
     },
   };

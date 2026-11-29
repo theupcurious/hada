@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { AgentTool } from "@/lib/chat/agent-loop";
+import type { SourceLedger } from "@/lib/chat/sources";
 import type { AgentEvent, MessageSource } from "@/lib/types/database";
 
 export interface ToolContext {
@@ -11,4 +12,6 @@ export interface ToolContext {
   timezone?: string | null;
   onEvent?: (event: AgentEvent) => Promise<void> | void;
   availableTools?: AgentTool[];
+  /** Shared per run: which web sources were searched, read, or failed. */
+  sources?: SourceLedger;
 }

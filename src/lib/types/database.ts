@@ -122,6 +122,17 @@ export interface Conversation {
   updated_at: string;
 }
 
+/** A page web_fetch couldn't open during a run. */
+export interface UnreadSourceInfo {
+  url: string;
+  site: string;
+  reason: string;
+  /** Trying again could plausibly work (timeout, 429, 5xx). */
+  retryable: boolean;
+  /** Still cited in the reply or a doc, from its search snippet. */
+  cited: boolean;
+}
+
 export interface MessageMetadata {
   source?: MessageSource;
   type?: "compaction";
@@ -154,6 +165,8 @@ export interface MessageMetadata {
     pending?: boolean;
   };
   followUpSuggestions?: string[];
+  /** Pages web_fetch couldn't open this run; shown under the reply. */
+  unreadSources?: UnreadSourceInfo[];
   segmentSignal?: { signal: string; topicKey?: string; title?: string };
   feedback?: {
     value?: "up" | "down";
@@ -306,6 +319,8 @@ export interface AgentRunToolCall {
   callId: string;
   durationMs: number;
   status: "done" | "error";
+  /** web_search query or web_fetch URL. */
+  target?: string;
 }
 
 export interface AgentRun {
@@ -408,6 +423,7 @@ export type AgentEvent =
   | { type: "done"; content: string; rawContent?: string; agentName?: string }
   | { type: "message_saved"; id: string }
   | { type: "follow_up_suggestions"; suggestions: string[] }
+  | { type: "unread_sources"; sources: UnreadSourceInfo[] }
   | { type: "context_compacted"; removedCount: number }
   | { type: "error"; message: string; agentName?: string }
   | { type: "permission_request"; callId: string; toolName: string; args: Record<string, unknown> }

@@ -1,6 +1,7 @@
 import type { AgentTool } from "@/lib/chat/agent-loop";
 
 import type { ToolManifest } from "@/lib/chat/tools/tool-registry";
+import type { ToolContext } from "@/lib/chat/tools/types";
 import { assertPublicUrl, fetchPublicUrl, UnsafeUrlError } from "@/lib/net/safe-url";
 
 const MAX_FETCH_CHARS = 24_000;
@@ -24,7 +25,7 @@ export const webFetchManifest: ToolManifest = {
   },
 };
 
-export function createWebFetchTool(): AgentTool {
+export function createWebFetchTool(context?: Pick<ToolContext, "sources">): AgentTool {
   return {
     name: webFetchManifest.name,
     description: webFetchManifest.description,
@@ -63,10 +64,12 @@ export function createWebFetchTool(): AgentTool {
         }
 
         if (!response.ok) {
+          const reason = describeHttpFailure(response.status);
+          context?.sources?.recordFailure(url.toString(), reason, response.status === 429 || response.status >= 500);
           return JSON.stringify({
             success: false,
             url: url.toString(),
-            error: describeHttpFailure(response.status),
+            error: reason,
           });
         }
 
@@ -76,6 +79,7 @@ export function createWebFetchTool(): AgentTool {
           ? htmlToText(body)
           : body;
 
+        context?.sources?.recordRead(url.toString());
         return JSON.stringify({
           success: true,
           url: url.toString(),
@@ -89,12 +93,16 @@ export function createWebFetchTool(): AgentTool {
         if (isAbortError(error)) {
           // Re-throw only if the agent itself was cancelled, not a local timeout.
           if (options?.signal?.aborted) throw error;
-          return JSON.stringify({ success: false, url: url.toString(), error: "the site took too long to respond" });
+          const reason = "the site took too long to respond";
+          context?.sources?.recordFailure(url.toString(), reason, true);
+          return JSON.stringify({ success: false, url: url.toString(), error: reason });
         }
+        const reason = describeTransportFailure(error);
+        context?.sources?.recordFailure(url.toString(), reason, reason === "the site could not be reached");
         return JSON.stringify({
           success: false,
           url: url.toString(),
-          error: describeTransportFailure(error),
+          error: reason,
         });
       }
     },

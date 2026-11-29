@@ -24,6 +24,7 @@ import {
   getOpenRouterReasoningCapabilities,
   normalizeOpenRouterReasoningEffort,
 } from "@/lib/openrouter/reasoning";
+import { SourceLedger } from "@/lib/chat/sources";
 import { createAdminClient } from "@/lib/supabase/server";
 import type {
   AgentEvent,
@@ -117,6 +118,7 @@ async function processMessageInRun(options: ProcessMessageOptions): Promise<Proc
     source: options.source,
     supabase,
     projectId: options.projectId ?? null,
+    sources: new SourceLedger(),
   };
   const tools = createTools(toolContext, { connectedIntegrations, allowedTools: toolAllowlist });
 
@@ -245,11 +247,13 @@ async function processMessageInRun(options: ProcessMessageOptions): Promise<Proc
         assembled = event.content;
         rawContentFromDone = event.rawContent ?? event.content;
       } else if (event.type === "tool_result") {
+        const target = describeToolTarget(event.name, toolCallArgs.get(event.callId));
         toolCallLog.push({
           name: event.name,
           callId: event.callId,
           durationMs: event.durationMs,
           status: isToolResultError(event.result) ? "error" : "done",
+          ...(target ? { target } : {}),
         });
         toolResultsForCards.push({
           name: event.name,
@@ -301,11 +305,22 @@ async function processMessageInRun(options: ProcessMessageOptions): Promise<Proc
     responseText = strippedText;
     const cards = extractCardsFromToolResults(toolResultsForCards);
     const retrievalMetadata = buildRetrievalMetadata(context, contextHint);
+    // Pages that couldn't be opened are said in the reply, not just in Activity.
+    // "cited" checks the reply and any document written this run, since a page
+    // can still be cited from its search snippet after the fetch failed.
+    const writtenText = [
+      responseText,
+      ...toolResultsForCards
+        .filter((entry) => entry.name === "create_document" || entry.name === "update_document")
+        .map((entry) => (typeof entry.args?.content === "string" ? entry.args.content : "")),
+    ].join("\n");
+    const unreadSources = toolContext.sources?.unread(writtenText) ?? [];
     const initialMetadata: MessageMetadata = {
       source: options.source,
       runId,
       retrieval: retrievalMetadata,
       ...(cards.length ? { cards } : {}),
+      ...(unreadSources.length ? { unreadSources } : {}),
       ...(pendingConfirmation
         ? {
             confirmation: {
@@ -358,6 +373,9 @@ async function processMessageInRun(options: ProcessMessageOptions): Promise<Proc
         );
 
     await emitEvent(options.onEvent, { type: "message_saved", id: assistantMessage.id });
+    if (unreadSources.length) {
+      await emitEvent(options.onEvent, { type: "unread_sources", sources: unreadSources });
+    }
 
     // Deliver follow-up suggestions without blocking the `complete` event.
     // The route emits `complete` as soon as this function returns, then awaits
@@ -672,6 +690,13 @@ async function createAgentRunRecord(options: {
     console.error("Failed to create agent run record", error);
     return null;
   }
+}
+
+/** The query or URL a web tool was given, kept on the run so failures can be traced later. */
+function describeToolTarget(name: string, args: Record<string, unknown> | undefined): string | null {
+  if (!args) return null;
+  const value = name === "web_search" ? args.query : name === "web_fetch" ? args.url : null;
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, 300) : null;
 }
 
 async function finalizeAgentRunRecord(options: {

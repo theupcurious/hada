@@ -18,7 +18,8 @@ import { MessageActions } from "@/components/chat/message-actions";
 import { FollowUpChips } from "@/components/chat/follow-up-chips";
 import { ActionApprovalCard } from "@/components/chat/action-approval-card";
 import { IntegrationErrorCard } from "@/components/chat/integration-error-card";
-import type { TaskPlan } from "@/lib/types/database";
+import { UnreadSourcesNote } from "@/components/chat/unread-sources-note";
+import type { TaskPlan, UnreadSourceInfo } from "@/lib/types/database";
 import type {
   CalendarEventCardData,
   CalendarEventCardPayload,
@@ -54,6 +55,7 @@ export interface ChatMessageRowMessage {
     };
   };
   followUpSuggestions?: string[];
+  unreadSources?: UnreadSourceInfo[];
   feedback?: {
     value?: "up" | "down";
     updated_at?: string;
@@ -379,6 +381,15 @@ export function ChatMessageRow({
           }
           return null;
         })}
+
+        {/* Pages that couldn't be opened, said in the reply itself */}
+        {message.role === "assistant" && !message.isStreaming && !failed && message.unreadSources?.length ? (
+          <UnreadSourcesNote
+            sources={message.unreadSources}
+            disabled={isLoading}
+            onRetry={(prompt) => onQuickReply(prompt)}
+          />
+        ) : null}
 
         {/* Action approval card (human-in-the-loop) */}
         {message.role === "assistant" &&

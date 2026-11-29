@@ -54,3 +54,28 @@ describe("web_fetch", () => {
     expect(describeTransportFailure(transportError("ENOTFOUND"))).toBe("the site's address could not be found");
   });
 });
+
+describe("web_fetch source ledger", () => {
+  beforeEach(() => fetchPublicUrl.mockReset());
+
+  it("records reads and failures, marking only transient failures retryable", async () => {
+    const { SourceLedger } = await import("@/lib/chat/sources");
+    const sources = new SourceLedger();
+    const tool = createWebFetchTool({ sources });
+
+    fetchPublicUrl.mockResolvedValueOnce(new Response("ok", { headers: { "content-type": "text/plain" } }));
+    await tool.execute({ url: "https://a.com/read" }, {} as never);
+
+    fetchPublicUrl.mockResolvedValueOnce(new Response("", { status: 403 }));
+    await tool.execute({ url: "https://b.com/blocked" }, {} as never);
+
+    fetchPublicUrl.mockResolvedValueOnce(new Response("", { status: 503 }));
+    await tool.execute({ url: "https://c.com/down" }, {} as never);
+
+    expect(sources.get("https://a.com/read")?.status).toBe("read");
+    expect(sources.unread()).toEqual([
+      expect.objectContaining({ site: "b.com", retryable: false, reason: "the site blocked automated access (403)" }),
+      expect.objectContaining({ site: "c.com", retryable: true }),
+    ]);
+  });
+});
