@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
+import { PendingTaskNote } from "@/components/landing/pending-task-note";
 import type { AppLocale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
@@ -292,6 +293,8 @@ export default function LoginForm() {
             {copy.subtitle}
           </p>
         </div>
+
+        <PendingTaskNote locale={locale} />
 
         <form onSubmit={handleLogin} className="space-y-4">
           {emailVerified && (

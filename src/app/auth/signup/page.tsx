@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
 import type { AppLocale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
+import { PendingTaskNote } from "@/components/landing/pending-task-note";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -146,6 +147,8 @@ export default function SignUpPage() {
             {copy.subtitle}
           </p>
         </div>
+
+        <PendingTaskNote locale={locale} />
 
         <form onSubmit={handleSignUp} className="space-y-4">
           <div className="space-y-2">

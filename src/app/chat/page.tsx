@@ -26,6 +26,7 @@ import type { WelcomeRecentDocItem } from "@/components/chat/welcome-recent-docs
 import { ThreadStarters } from "@/components/chat/thread-starters";
 import type { TaskPlan, UserSettings } from "@/lib/types/database";
 import type { ChatCard } from "@/lib/types/cards";
+import { takePendingTask } from "@/lib/pending-task";
 import type { StreamingSegment } from "@/components/chat/streaming-message";
 import {
   detectPreferredLocale,
@@ -2885,6 +2886,20 @@ function ChatPageContent() {
         setTimeout(() => {
           void sendMessage(q);
         }, 50);
+        return;
+      }
+      // A task typed on the landing page before signing up.
+      const pending = takePendingTask();
+      if (pending) {
+        hasProcessedQuery.current = true;
+        if (pending.sendNow) {
+          setTimeout(() => {
+            void sendMessage(pending.text);
+          }, 50);
+        } else {
+          setInput(pending.text);
+          textareaRef.current?.focus();
+        }
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
