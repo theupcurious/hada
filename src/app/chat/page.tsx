@@ -8,7 +8,7 @@ import { useHealthStatus } from "@/lib/hooks/use-health-status";
 import { type TraceEvent, type ThinkingEvent } from "@/components/chat/agent-trace";
 import { AccountMenu } from "@/components/chat/account-menu";
 import { ChatMessageRow } from "@/components/chat/chat-message-row";
-import { ArtifactPanel, type ArtifactData } from "@/components/chat/artifact-panel";
+import { ArtifactMobileSheet, ArtifactPanel, type ArtifactData } from "@/components/chat/artifact-panel";
 import { SaveToDocModal } from "@/components/chat/save-to-doc-modal";
 import { AttachedDocChips, type AttachedDoc } from "@/components/chat/doc-attach-picker";
 import { AttachMenu } from "@/components/chat/attach-menu";
@@ -962,14 +962,20 @@ function ChatPageContent() {
   }, []);
 
   const loadDocumentArtifact = useCallback(
-    async (documentId: string, fallbackTitle?: string, fallbackContent?: string) => {
+    async (
+      documentId: string,
+      fallbackTitle?: string,
+      fallbackContent?: string,
+      options: { reveal?: boolean; statusText?: string } = {},
+    ) => {
       setArtifactContent({
         id: documentId,
         type: "document",
         title: fallbackTitle || "Document",
         content: fallbackContent,
         loading: true,
-        statusText: "Opening document",
+        statusText: options.statusText ?? "Opening document",
+        reveal: options.reveal,
       });
 
       try {
@@ -988,6 +994,7 @@ function ChatPageContent() {
           type: "document",
           title: data.title || fallbackTitle || "Document",
           content: typeof data.content === "string" ? data.content : fallbackContent,
+          reveal: options.reveal,
         });
       } catch (error) {
         console.error("Failed to load artifact document", error);
@@ -1022,10 +1029,14 @@ function ChatPageContent() {
           ? args.title.trim()
           : "Document";
 
+        // The tool call carries the full text, so show it being written right away.
+        const pendingContent = typeof args.content === "string" && args.content.trim() ? args.content : undefined;
         setArtifactContent({
           id: pendingDocumentId,
           type: "document",
           title: pendingTitle,
+          content: pendingContent,
+          reveal: Boolean(pendingContent),
           loading: true,
           statusText: name === "create_document"
             ? "Writing document"
@@ -1100,6 +1111,7 @@ function ChatPageContent() {
             parsed.id,
             typeof parsed.title === "string" ? parsed.title : undefined,
             content,
+            { reveal: Boolean(content), statusText: "Saving to Docs" },
           );
         }
       } catch {
@@ -3059,11 +3071,20 @@ function ChatPageContent() {
               <ArtifactPanel
                 artifact={artifactContent}
                 onClose={() => setArtifactContent(null)}
+                contextLabel={activeProject?.name || copy.spacesGeneral}
               />
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      {artifactContent ? (
+        <ArtifactMobileSheet
+          artifact={artifactContent}
+          onClose={() => setArtifactContent(null)}
+          contextLabel={activeProject?.name || copy.spacesGeneral}
+        />
+      ) : null}
 
       {/* Save to Doc modal */}
       {saveModalContent !== null && (
