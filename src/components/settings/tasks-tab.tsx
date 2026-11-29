@@ -174,7 +174,7 @@ export function TasksTab() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">{copy.title}</h1>
+        <h1 className="font-display text-3xl">{copy.title}</h1>
         <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{copy.subtitle}</p>
       </div>
 
@@ -269,7 +269,7 @@ export function TasksTab() {
                       {pending[task.id] === "run" ? "Running your workflow. This can take a few minutes…" : pending[task.id] ? "Updating workflow…" : outcomes[task.id]?.message}
                     </p>
                     {!pending[task.id] && outcomes[task.id]?.resultUrl && (
-                      <Link className="mt-2 inline-block text-sm text-teal-700 underline dark:text-teal-300" href={outcomes[task.id].resultUrl!}>
+                      <Link className="mt-2 inline-block text-sm text-brand-700 underline dark:text-brand-300" href={outcomes[task.id].resultUrl!}>
                         {copy.openResult}
                       </Link>
                     )}
@@ -405,7 +405,7 @@ function WorkflowEditor({
               type="checkbox"
               checked={changeSchedule}
               onChange={(e) => setChangeSchedule(e.target.checked)}
-              className="h-4 w-4 accent-teal-600"
+              className="h-4 w-4 accent-brand-600"
             />
             {copy.changeSchedule}
           </label>
@@ -503,7 +503,7 @@ function RunHistory({ taskId, tz, copy }: { taskId: string; tz: string; copy: Ta
                   <span
                     className={
                       run.status === "completed"
-                        ? "text-teal-600 dark:text-teal-400"
+                        ? "text-brand-600 dark:text-brand-400"
                         : run.status === "running"
                         ? "text-amber-500"
                         : "text-red-500"

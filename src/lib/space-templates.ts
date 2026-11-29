@@ -31,7 +31,8 @@ export interface SpaceTemplate {
  * on both light and dark grounds. Stored as the hex string on projects.color.
  */
 export const SPACE_COLORS: string[] = [
-  "#14b8a6", // teal (brand default)
+  "#c2410c", // vermilion (brand default)
+  "#14b8a6", // teal
   "#3b82f6", // blue
   "#8b5cf6", // violet
   "#ec4899", // pink

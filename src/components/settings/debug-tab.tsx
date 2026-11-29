@@ -132,7 +132,7 @@ export function DebugTab() {
                   <span className="font-medium text-sm text-zinc-800 dark:text-zinc-200">{m.topic}</span>
                   <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">{m.kind}</span>
                   {m.pinned && (
-                    <span className="rounded-full bg-teal-100 px-2 py-0.5 text-xs text-teal-700 dark:bg-teal-900/30 dark:text-teal-400">pinned</span>
+                    <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs text-brand-700 dark:bg-brand-900/30 dark:text-brand-400">pinned</span>
                   )}
                 </div>
                 <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400 line-clamp-2">{m.content}</p>

@@ -33,7 +33,7 @@ export function ThreadStarters({ actions, className }: ThreadStartersProps) {
           type="button"
           onClick={action.onClick}
           disabled={action.disabled}
-          className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:border-teal-500/40 hover:bg-teal-500/5 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-300 dark:hover:text-zinc-100"
+          className="shrink-0 whitespace-nowrap rounded-full border border-border/60 bg-background/40 px-3 py-1.5 text-xs text-zinc-600 transition-colors hover:border-brand-500/40 hover:bg-brand-500/5 hover:text-zinc-900 disabled:opacity-50 dark:text-zinc-300 dark:hover:text-zinc-100"
         >
           {action.label}
         </button>

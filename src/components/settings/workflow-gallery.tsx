@@ -159,8 +159,8 @@ export function WorkflowGallery({ onCreated }: WorkflowGalleryProps) {
                 className={cn(
                   "flex w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-200",
                   isActive
-                    ? "border-teal-500/50 bg-teal-500/5"
-                    : "border-zinc-200 bg-white/80 hover:border-teal-500/40 hover:bg-teal-500/5 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:bg-teal-500/10",
+                    ? "border-brand-500/50 bg-brand-500/5"
+                    : "border-zinc-200 bg-white/80 hover:border-brand-500/40 hover:bg-brand-500/5 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:bg-brand-500/10",
                 )}
               >
                 <span aria-hidden className="text-xl leading-none">
@@ -255,21 +255,21 @@ export function WorkflowGallery({ onCreated }: WorkflowGalleryProps) {
                       {/* Review: schedule, exact next run, timezone, delivery. */}
                       <div className="space-y-1.5 rounded-lg border border-zinc-200 bg-white/70 px-3 py-2.5 text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/50 dark:text-zinc-300">
                         <p className="flex items-center gap-2">
-                          <CalendarClock className="h-3.5 w-3.5 shrink-0 text-teal-500" />
+                          <CalendarClock className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                           {WORKFLOW_FREQUENCY_LABELS[frequency]} at {formatTimeOfDay(time)}
                         </p>
                         {nextRun ? (
                           <p className="flex items-center gap-2">
-                            <Clock3 className="h-3.5 w-3.5 shrink-0 text-teal-500" />
+                            <Clock3 className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                             Next run: {formatNextRunExact(nextRun, timeZone)}
                           </p>
                         ) : null}
                         <p className="flex items-center gap-2">
-                          <Globe2 className="h-3.5 w-3.5 shrink-0 text-teal-500" />
+                          <Globe2 className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                           Timezone: {timeZoneLabel}
                         </p>
                         <p className="flex items-center gap-2">
-                          <Send className="h-3.5 w-3.5 shrink-0 text-teal-500" />
+                          <Send className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                           Delivered to your Hada chat{" "}
                           <span className="text-zinc-400">· also sent to Telegram when connected</span>
                         </p>

@@ -7,7 +7,6 @@ import { Input } from "@/components/ui/input";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
 import type { AppLocale } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/client";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -136,22 +135,13 @@ export default function SignUpPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950 overflow-hidden">
-      {/* Background glow */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute top-1/4 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-teal-500/10 via-cyan-500/8 to-transparent blur-3xl" />
-      </div>
-
       <div className="relative w-full max-w-sm space-y-8">
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="relative">
-              <div className="absolute inset-0 -m-2 rounded-2xl bg-gradient-to-br from-teal-500/20 to-cyan-500/20 blur-lg" style={{ animation: "glow-pulse 3s ease-in-out infinite" }} />
-              <div className="relative flex h-9 w-9 items-center justify-center rounded-lg overflow-hidden shadow-lg shadow-teal-500/25">
-                <Image src="/hada-logo.png" alt="Hada" width={36} height={36} className="h-9 w-9 object-cover" />
-              </div>
-            </div>
+          <Link href="/" className="inline-flex items-baseline gap-1.5">
+            <span className="font-display text-2xl font-semibold">Hada</span>
+            <span aria-hidden className="text-xs text-zinc-500 dark:text-zinc-400">하다</span>
           </Link>
-          <h1 className="mt-6 text-2xl font-bold">{copy.title}</h1>
+          <h1 className="font-display mt-6 text-3xl">{copy.title}</h1>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
             {copy.subtitle}
           </p>

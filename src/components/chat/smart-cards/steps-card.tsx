@@ -93,7 +93,7 @@ export function StepsCard({ title, steps, onAction }: StepsCardProps) {
               className={cn(
                 "relative rounded-xl border px-4 py-3 transition-colors",
                 isDone
-                  ? "border-teal-400/40 bg-teal-50/80 dark:border-teal-700/40 dark:bg-teal-950/25"
+                  ? "border-brand-400/40 bg-brand-50/80 dark:border-brand-700/40 dark:bg-brand-950/25"
                   : "border-zinc-200/60 bg-white dark:border-zinc-800/60 dark:bg-zinc-900/60",
               )}
             >
@@ -115,7 +115,7 @@ export function StepsCard({ title, steps, onAction }: StepsCardProps) {
                   className={cn(
                     "relative z-10 mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all",
                     isDone
-                      ? "bg-teal-500 text-white shadow-sm shadow-teal-500/30 dark:bg-teal-400 dark:text-zinc-950 dark:shadow-teal-400/20"
+                      ? "bg-brand-500 text-white shadow-sm shadow-brand-500/30 dark:bg-brand-400 dark:text-zinc-950 dark:shadow-brand-400/20"
                       : cn(color.bg, "text-white shadow-sm", color.glow),
                   )}
                 >
@@ -128,7 +128,7 @@ export function StepsCard({ title, steps, onAction }: StepsCardProps) {
                       <p className={cn(
                         "text-[11px] font-semibold uppercase tracking-[0.18em]",
                         isDone
-                          ? "text-teal-600 dark:text-teal-400"
+                          ? "text-brand-600 dark:text-brand-400"
                           : cn(color.text),
                       )}>
                         Step {index + 1}

@@ -205,7 +205,7 @@ export function HistoryPanel({
           >
             <div className="flex items-center justify-between gap-2 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                <History className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+                <History className="h-4 w-4 text-brand-600 dark:text-brand-400" />
                 {copy.title}
               </h2>
               <Button
@@ -228,7 +228,7 @@ export function HistoryPanel({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={copy.searchPlaceholder}
                   aria-label={copy.searchPlaceholder}
-                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-1.5 pl-8 pr-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-teal-500/40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+                  className="w-full rounded-lg border border-zinc-200 bg-zinc-50 py-1.5 pl-8 pr-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-brand-500/40 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
                 />
               </div>
             </div>
@@ -366,7 +366,7 @@ function SegmentRow({
         onClick={() => onSelect(segment)}
         className={cn(
           "w-full rounded-lg px-2.5 py-2 text-left transition-colors",
-          isActive ? "bg-teal-500/10 ring-1 ring-teal-500/30" : "hover:bg-zinc-100 dark:hover:bg-zinc-900",
+          isActive ? "bg-brand-500/10 ring-1 ring-brand-500/30" : "hover:bg-zinc-100 dark:hover:bg-zinc-900",
         )}
       >
         <div className="flex items-center justify-between gap-2">
@@ -385,7 +385,7 @@ function SegmentRow({
             {segment.message_count} {copy.messageCountSuffix}
           </span>
           {isActive ? (
-            <span className="rounded-full bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-medium text-teal-700 dark:text-teal-300">
+            <span className="rounded-full bg-brand-500/15 px-1.5 py-0.5 text-[10px] font-medium text-brand-700 dark:text-brand-300">
               {copy.current}
             </span>
           ) : null}

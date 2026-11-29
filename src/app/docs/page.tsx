@@ -459,7 +459,7 @@ function DashboardPageContent() {
           value={docSearch}
           onChange={(e) => setDocSearch(e.target.value)}
           placeholder="Search documents…"
-          className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-teal-400 focus:ring-1 focus:ring-teal-500/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+          className="w-full rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 outline-none focus:border-brand-400 focus:ring-1 focus:ring-brand-500/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
         />
       </div>
 
@@ -518,7 +518,7 @@ function DashboardPageContent() {
                   {isExpanded ? <ChevronDown className="h-3.5 w-3.5 shrink-0 text-zinc-400" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0 text-zinc-400" />}
                   {isWiki
                     ? <BookOpen className="h-3.5 w-3.5 shrink-0 text-violet-500" />
-                    : <Folder className="h-3.5 w-3.5 shrink-0 text-teal-500" />}
+                    : <Folder className="h-3.5 w-3.5 shrink-0 text-brand-500" />}
                   <span className="truncate font-medium">{isWiki ? "Wiki" : folder}</span>
                   {isWiki ? (
                     <span className="ml-auto flex shrink-0 items-center gap-1">
@@ -590,7 +590,7 @@ function DashboardPageContent() {
             <input autoFocus value={newFolderName} onChange={(e) => setNewFolderName(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") handleNewFolder(); if (e.key === "Escape") { setNewFolderInput(false); setNewFolderName(""); } }}
               onBlur={handleNewFolder} placeholder="Folder name"
-              className="w-full rounded border border-zinc-200 bg-white px-2 py-1 text-xs outline-none focus:border-teal-400 dark:border-zinc-700 dark:bg-zinc-900" />
+              className="w-full rounded border border-zinc-200 bg-white px-2 py-1 text-xs outline-none focus:border-brand-400 dark:border-zinc-700 dark:bg-zinc-900" />
           </div>
         ) : (
           <button onClick={() => setNewFolderInput(true)} className="flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-xs text-zinc-400 transition-colors hover:text-zinc-600 dark:hover:text-zinc-300">
@@ -601,7 +601,7 @@ function DashboardPageContent() {
         {docs.length === 0 && !isLoading && (
           <div className="px-2 py-6 text-center">
             <p className="text-xs text-zinc-400">No documents yet.</p>
-            <button onClick={() => void createDoc(null)} className="mt-1 text-xs font-medium text-teal-500 hover:underline">Create your first one →</button>
+            <button onClick={() => void createDoc(null)} className="mt-1 text-xs font-medium text-brand-500 hover:underline">Create your first one →</button>
           </div>
         )}
           </>
@@ -614,7 +614,7 @@ function DashboardPageContent() {
     <div className="flex h-dvh flex-col bg-zinc-50 dark:bg-zinc-950">
       <AppHeader>
         <Button variant="ghost" size="sm" aria-label="Browse documents" className="md:hidden" onClick={() => setSidebarOpen(!sidebarOpen)}><FileText className="mr-1 h-4 w-4" />Browse</Button>
-        <ThemeToggle />
+        <span className="md:hidden"><ThemeToggle /></span>
       </AppHeader>
 
       <div className="flex flex-1 overflow-hidden">
@@ -1119,7 +1119,7 @@ function WysiwygPane({
           .wysiwyg-editor ul { list-style: disc; margin: 0 0 0.75rem 1.25rem; }
           .wysiwyg-editor ol { list-style: decimal; margin: 0 0 0.75rem 1.25rem; }
           .wysiwyg-editor li { margin-bottom: 0.25rem; line-height: 1.6; }
-          .wysiwyg-editor blockquote { border-left: 2px solid #14b8a6; padding-left: 1rem; color: #71717a; font-style: italic; margin-bottom: 0.75rem; }
+          .wysiwyg-editor blockquote { border-left: 2px solid #c2410c; padding-left: 1rem; color: #71717a; font-style: italic; margin-bottom: 0.75rem; }
           .wysiwyg-editor code { background: rgba(113,113,122,0.12); border-radius: 0.25rem; padding: 0.1em 0.35em; font-size: 0.85em; font-family: ui-monospace, monospace; }
           .wysiwyg-editor pre { background: rgba(113,113,122,0.1); border-radius: 0.5rem; padding: 0.875rem 1rem; overflow-x: auto; margin-bottom: 1rem; }
           .wysiwyg-editor pre code { background: none; padding: 0; font-size: 0.85rem; }
@@ -1208,7 +1208,7 @@ function DocShareModal({
             <>
               <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-800 dark:bg-zinc-950/60">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-teal-500/10 p-2 text-teal-600 dark:text-teal-400">
+                  <div className="rounded-lg bg-brand-500/10 p-2 text-brand-600 dark:text-brand-400">
                     <Link2 className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -1482,8 +1482,8 @@ function DocItem({
 
   if (isRenaming) {
     return (
-      <div className="flex items-center gap-2 rounded-md px-2 py-1 bg-teal-500/10">
-        <FileText className="h-3.5 w-3.5 shrink-0 text-teal-500" />
+      <div className="flex items-center gap-2 rounded-md px-2 py-1 bg-brand-500/10">
+        <FileText className="h-3.5 w-3.5 shrink-0 text-brand-500" />
         <input
           ref={inputRef}
           value={renameValue}
@@ -1503,17 +1503,17 @@ function DocItem({
     <div
       className={cn(
         "group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors",
-        isActive ? "bg-teal-500/10 text-teal-700 dark:text-teal-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
+        isActive ? "bg-brand-500/10 text-brand-700 dark:text-brand-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800",
       )}
     >
       <button onClick={() => onSelect(doc.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-        <FileText className={cn("h-3.5 w-3.5 shrink-0", isActive ? "text-teal-500" : "text-zinc-400")} />
+        <FileText className={cn("h-3.5 w-3.5 shrink-0", isActive ? "text-brand-500" : "text-zinc-400")} />
         <span className="min-w-0 truncate">
           {doc.title}
           {folderHint ? <span className="ml-1.5 text-[10px] text-zinc-400">· {folderHint}</span> : null}
         </span>
         {doc.shared ? (
-          <span className="shrink-0 rounded-full bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-teal-600 dark:text-teal-400">
+          <span className="shrink-0 rounded-full bg-brand-500/10 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-brand-600 dark:text-brand-400">
             Shared
           </span>
         ) : null}
@@ -1577,7 +1577,7 @@ function EmptyPane({
     <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-5 py-8">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Your documents</h1>
+          <h1 className="font-display text-2xl text-zinc-900 dark:text-zinc-50">Your documents</h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
             Pick up where you left off, or start something new.
           </p>
@@ -1597,7 +1597,7 @@ function EmptyPane({
           <li key={doc.id}>
             <button
               onClick={() => onSelect(doc.id)}
-              className="flex w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white/70 px-3.5 py-2.5 text-left transition-colors hover:border-teal-500/40 dark:border-zinc-800 dark:bg-zinc-950/50"
+              className="flex w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white/70 px-3.5 py-2.5 text-left transition-colors hover:border-brand-500/40 dark:border-zinc-800 dark:bg-zinc-950/50"
             >
               <FileText className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
               <span className="min-w-0 flex-1">

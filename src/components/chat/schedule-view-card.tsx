@@ -14,9 +14,9 @@ export interface ScheduleViewCardProps {
 const blockStyles = {
   event: {
     container:
-      "border-teal-200 bg-teal-50/80 text-teal-950 dark:border-teal-900/60 dark:bg-teal-950/25 dark:text-teal-50",
-    dot: "bg-teal-500",
-    accent: "text-teal-600 dark:text-teal-400",
+      "border-brand-200 bg-brand-50/80 text-brand-950 dark:border-brand-900/60 dark:bg-brand-950/25 dark:text-brand-50",
+    dot: "bg-brand-500",
+    accent: "text-brand-600 dark:text-brand-400",
     icon: null,
   },
   suggestion: {
@@ -109,7 +109,7 @@ export function ScheduleViewCard({ title, timeframe, blocks }: ScheduleViewCardP
                       className={cn(
                         "rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.16em]",
                         block.type === "event" &&
-                          "bg-teal-100 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300",
+                          "bg-brand-100 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300",
                         block.type === "suggestion" &&
                           "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
                         block.type === "free" &&

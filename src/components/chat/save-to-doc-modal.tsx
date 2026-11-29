@@ -106,7 +106,7 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
           <button
             className={`flex-1 px-4 py-2.5 text-sm font-medium transition-colors ${
               mode === "new"
-                ? "border-b-2 border-teal-500 text-teal-600 dark:text-teal-400"
+                ? "border-b-2 border-brand-500 text-brand-600 dark:text-brand-400"
                 : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
             }`}
             onClick={() => setMode("new")}
@@ -116,7 +116,7 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
           <button
             className={`flex-1 px-4 py-2.5 text-sm font-medium transition-colors ${
               mode === "existing"
-                ? "border-b-2 border-teal-500 text-teal-600 dark:text-teal-400"
+                ? "border-b-2 border-brand-500 text-brand-600 dark:text-brand-400"
                 : "text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
             }`}
             onClick={() => setMode("existing")}
@@ -135,7 +135,7 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-teal-400 focus:outline-none focus:ring-1 focus:ring-teal-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                 placeholder="Document title"
                 autoFocus
               />
@@ -148,7 +148,7 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search documents…"
-                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-8 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-teal-400 focus:outline-none focus:ring-1 focus:ring-teal-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                  className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-8 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                   autoFocus
                 />
               </div>
@@ -162,20 +162,20 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
                       onClick={() => setSelectedDocId(doc.id)}
                       className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors ${
                         selectedDocId === doc.id
-                          ? "bg-teal-50 dark:bg-teal-950/30"
+                          ? "bg-brand-50 dark:bg-brand-950/30"
                           : "hover:bg-zinc-50 dark:hover:bg-zinc-800"
                       }`}
                     >
                       <FileText
                         className={`h-3.5 w-3.5 shrink-0 ${
-                          selectedDocId === doc.id ? "text-teal-500" : "text-zinc-400"
+                          selectedDocId === doc.id ? "text-brand-500" : "text-zinc-400"
                         }`}
                       />
                       <div className="min-w-0 flex-1">
                         <p
                           className={`truncate text-sm font-medium ${
                             selectedDocId === doc.id
-                              ? "text-teal-700 dark:text-teal-300"
+                              ? "text-brand-700 dark:text-brand-300"
                               : "text-zinc-900 dark:text-zinc-100"
                           }`}
                         >
@@ -186,7 +186,7 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
                         )}
                       </div>
                       {selectedDocId === doc.id && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-teal-500" />
+                        <Check className="h-3.5 w-3.5 shrink-0 text-brand-500" />
                       )}
                     </button>
                   ))
@@ -206,7 +206,7 @@ export function SaveToDocModal({ content, onClose }: SaveToDocModalProps) {
             size="sm"
             onClick={() => void handleSave()}
             disabled={isSaving || saved || (mode === "existing" && !selectedDocId)}
-            className="gradient-brand border-0 text-white shadow-md shadow-teal-500/20"
+            className="gradient-brand border-0 text-white shadow-md shadow-brand-500/20"
           >
             {saved ? (
               <>

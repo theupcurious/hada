@@ -234,7 +234,7 @@ export function FirstRunSetup({ saving, error, initialValues, onComplete, onSkip
   return (
     <Card
       className={cn(
-        "overflow-hidden border-zinc-200/70 bg-white/85 shadow-2xl shadow-teal-500/5 backdrop-blur dark:border-zinc-800/70 dark:bg-zinc-950/80",
+        "overflow-hidden border-zinc-200/70 bg-white/85 shadow-2xl shadow-brand-500/5 backdrop-blur dark:border-zinc-800/70 dark:bg-zinc-950/80",
         className,
       )}
     >
@@ -272,7 +272,7 @@ export function FirstRunSetup({ saving, error, initialValues, onComplete, onSkip
                 className={cn(
                   "flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                   active
-                    ? "border-teal-500/50 bg-teal-500/10 text-teal-700 dark:border-teal-400/40 dark:bg-teal-400/10 dark:text-teal-300"
+                    ? "border-brand-500/50 bg-brand-500/10 text-brand-700 dark:border-brand-400/40 dark:bg-brand-400/10 dark:text-brand-300"
                     : complete
                     ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-400/10 dark:text-emerald-300"
                     : "border-zinc-200/70 bg-zinc-50 text-zinc-500 dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-400",
@@ -430,7 +430,7 @@ export function FirstRunSetup({ saving, error, initialValues, onComplete, onSkip
                           className={cn(
                             "rounded-2xl border px-4 py-3 text-left transition-all duration-200",
                             selected
-                              ? "border-teal-500/50 bg-teal-500/10 shadow-sm shadow-teal-500/5"
+                              ? "border-brand-500/50 bg-brand-500/10 shadow-sm shadow-brand-500/5"
                               : "border-zinc-200 bg-white/90 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/70 dark:hover:border-zinc-700 dark:hover:bg-zinc-900",
                           )}
                         >
@@ -439,7 +439,7 @@ export function FirstRunSetup({ saving, error, initialValues, onComplete, onSkip
                             <span
                               className={cn(
                                 "h-2.5 w-2.5 rounded-full",
-                                selected ? "bg-teal-500" : "bg-zinc-300 dark:bg-zinc-600",
+                                selected ? "bg-brand-500" : "bg-zinc-300 dark:bg-zinc-600",
                               )}
                             />
                           </div>
@@ -475,7 +475,7 @@ export function FirstRunSetup({ saving, error, initialValues, onComplete, onSkip
                           className={cn(
                             "flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition-colors",
                             checked
-                              ? "border-teal-500/40 bg-teal-500/10"
+                              ? "border-brand-500/40 bg-brand-500/10"
                               : "border-zinc-200 bg-white/90 hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950/70 dark:hover:border-zinc-700",
                           )}
                         >
@@ -484,7 +484,7 @@ export function FirstRunSetup({ saving, error, initialValues, onComplete, onSkip
                             checked={checked}
                             onChange={() => toggleRemember(item.key)}
                             aria-label={item.label}
-                            className="mt-1 h-4 w-4 rounded border-zinc-300 text-teal-600 focus:ring-teal-500"
+                            className="mt-1 h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500"
                           />
                           <span className="min-w-0">
                             <span className="block text-sm font-medium text-zinc-950 dark:text-zinc-50">{item.label}</span>
@@ -563,7 +563,7 @@ function OptionGroup<T extends string>({
               className={cn(
                 "rounded-2xl border px-4 py-3 text-left transition-all duration-200",
                 selected
-                  ? "border-teal-500/50 bg-teal-500/10 shadow-sm shadow-teal-500/5"
+                  ? "border-brand-500/50 bg-brand-500/10 shadow-sm shadow-brand-500/5"
                   : "border-zinc-200 bg-white/90 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/70 dark:hover:border-zinc-700 dark:hover:bg-zinc-900",
               )}
             >
@@ -572,7 +572,7 @@ function OptionGroup<T extends string>({
                 <span
                   className={cn(
                     "h-2.5 w-2.5 rounded-full",
-                    selected ? "bg-teal-500" : "bg-zinc-300 dark:bg-zinc-600",
+                    selected ? "bg-brand-500" : "bg-zinc-300 dark:bg-zinc-600",
                   )}
                 />
               </div>
@@ -617,7 +617,7 @@ function MultiSelectGroup({
               className={cn(
                 "rounded-full border px-3 py-1.5 text-sm transition-all",
                 selected
-                  ? "border-teal-500/50 bg-teal-500/10 text-teal-700 dark:border-teal-400/40 dark:bg-teal-400/10 dark:text-teal-300"
+                  ? "border-brand-500/50 bg-brand-500/10 text-brand-700 dark:border-brand-400/40 dark:bg-brand-400/10 dark:text-brand-300"
                   : "border-zinc-200 bg-white/90 text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300 dark:hover:border-zinc-700 dark:hover:bg-zinc-900",
               )}
             >

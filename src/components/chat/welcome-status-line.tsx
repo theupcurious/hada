@@ -28,7 +28,7 @@ export function WelcomeStatusLine({ text, actionLabel, onAction, className }: We
           size="sm"
           onClick={onAction}
           aria-label={actionLabel}
-          className="h-7 shrink-0 px-2.5 text-xs font-medium text-teal-700 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-300"
+          className="h-7 shrink-0 px-2.5 text-xs font-medium text-brand-700 hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
         >
           {actionLabel}
         </Button>

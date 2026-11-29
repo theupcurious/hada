@@ -24,7 +24,7 @@ export default async function AuthErrorPage({ searchParams }: ErrorPageProps) {
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4 dark:bg-zinc-950">
       <div className="w-full max-w-md space-y-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">
+          <h1 className="font-display text-3xl text-zinc-900 dark:text-white">
             {copy.title}
           </h1>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">

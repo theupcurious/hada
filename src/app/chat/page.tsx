@@ -20,7 +20,6 @@ import { AppHeader } from "@/components/app/app-header";
 import { FirstRunSetup, type FirstRunSetupValues } from "@/components/chat/first-run-setup";
 import { WelcomeHome, type WelcomeSpaceIdentity } from "@/components/chat/welcome-home";
 import { WelcomeSpacesStrip } from "@/components/chat/welcome-spaces-strip";
-import { SpacesRail } from "@/components/chat/spaces-rail";
 import { CommandPalette, type CommandItem } from "@/components/chat/command-palette";
 import type { WelcomeStarterAction } from "@/components/chat/welcome-starter-actions";
 import type { WelcomeRecentDocItem } from "@/components/chat/welcome-recent-docs";
@@ -36,7 +35,7 @@ import {
   type AppLocale,
 } from "@/lib/i18n";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, Calendar, FileText, FolderKanban, History, Mail, Octagon, PenLine, Plus, Search, Settings2, Sparkles } from "lucide-react";
+import { Activity, ArrowRight, Calendar, FileText, FolderKanban, History, Mail, PenLine, Plus, Search, Settings2, Sparkles, Square } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useState, useRef, useCallback, useMemo, Suspense, type MutableRefObject } from "react";
@@ -209,6 +208,7 @@ interface ChatLocaleCopy {
   connectionErrorMessage: string;
   interruptedMessage: string;
   stopResponseLabel: string;
+  sendLabel: string;
   attachFileLabel: string;
   projectActivePrefix: string;
   projectExit: string;
@@ -300,6 +300,7 @@ const CHAT_COPY: Record<AppLocale, ChatLocaleCopy> = {
     connectionErrorMessage: "Sorry, I'm having trouble connecting. Please try again.",
     interruptedMessage: "Response interrupted before completion. Please try again.",
     stopResponseLabel: "Stop",
+    sendLabel: "Send",
     attachFileLabel: "Attach a PDF, Word, Excel/CSV, or text file",
     projectActivePrefix: "Project:",
     projectExit: "Exit",
@@ -393,6 +394,7 @@ const CHAT_COPY: Record<AppLocale, ChatLocaleCopy> = {
     connectionErrorMessage: "죄송합니다. 연결에 문제가 있습니다. 다시 시도해 주세요.",
     interruptedMessage: "응답이 완료되기 전에 중단되었습니다. 다시 시도해 주세요.",
     stopResponseLabel: "중단",
+    sendLabel: "보내기",
     attachFileLabel: "PDF, Word, Excel/CSV, 텍스트 파일 첨부",
     projectActivePrefix: "프로젝트:",
     projectExit: "나가기",
@@ -486,6 +488,7 @@ const CHAT_COPY: Record<AppLocale, ChatLocaleCopy> = {
     connectionErrorMessage: "接続に問題があります。もう一度お試しください。",
     interruptedMessage: "応答が完了前に中断されました。もう一度お試しください。",
     stopResponseLabel: "停止",
+    sendLabel: "送信",
     attachFileLabel: "PDF・Word・Excel/CSV・テキストファイルを添付",
     projectActivePrefix: "プロジェクト:",
     projectExit: "終了",
@@ -579,6 +582,7 @@ const CHAT_COPY: Record<AppLocale, ChatLocaleCopy> = {
     connectionErrorMessage: "抱歉，连接出现问题。请再试一次。",
     interruptedMessage: "回复在完成前被中断了。请再试一次。",
     stopResponseLabel: "停止",
+    sendLabel: "发送",
     attachFileLabel: "附加 PDF、Word、Excel/CSV 或文本文件",
     projectActivePrefix: "项目:",
     projectExit: "退出",
@@ -2664,7 +2668,7 @@ function ChatPageContent() {
   // Command palette (⌘K) entries: switch to any space, plus quick navigation.
   const commandItems = useMemo<CommandItem[]>(() => {
     const dot = (color?: string | null) => (
-      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color || "#14b8a6" }} />
+      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: color || "#c2410c" }} />
     );
     const items: CommandItem[] = [
       {
@@ -2731,7 +2735,7 @@ function ChatPageContent() {
   }, [spaces, copy, switchSpace, router, spaceHref]);
   const inputForm = (
     <form onSubmit={handleSubmit} className="w-full flex flex-col min-w-0">
-      <div className="glass w-full min-w-0 max-w-full rounded-2xl overflow-hidden transition-colors duration-300 focus-within:border-teal-500/40">
+      <div className="w-full min-w-0 max-w-full overflow-hidden rounded-lg border border-zinc-300/80 bg-white shadow-[0_1px_0_rgb(26_23_20/0.03),0_12px_32px_-16px_rgb(26_23_20/0.18)] transition-[border-color,box-shadow] duration-300 focus-within:border-zinc-500 focus-within:shadow-[0_1px_0_rgb(26_23_20/0.03),0_16px_40px_-16px_rgb(26_23_20/0.24)] dark:border-zinc-700 dark:bg-zinc-900 dark:focus-within:border-zinc-500">
         {/* Attached doc chips */}
         <AttachedDocChips attachedDocs={attachedDocs} onDetach={handleDetachDoc} />
         {/* Textarea */}
@@ -2749,7 +2753,7 @@ function ChatPageContent() {
           placeholder={copy.inputPlaceholder}
           aria-label={copy.inputPlaceholder}
           rows={1}
-          className="w-full resize-none bg-transparent px-4 py-3 text-sm leading-6 outline-none placeholder:text-zinc-400 disabled:opacity-60"
+          className="w-full resize-none bg-transparent px-4 pb-2 pt-3.5 text-[15px] leading-6 outline-none placeholder:text-zinc-500 disabled:opacity-60 dark:placeholder:text-zinc-400"
           disabled={isLoading}
         />
         {/* Bottom bar: attach + send */}
@@ -2769,33 +2773,27 @@ function ChatPageContent() {
               onClick={stopStreamingResponse}
               aria-label={copy.stopResponseLabel}
               title={copy.stopResponseLabel}
-              className="h-8 w-8 rounded-xl border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/40"
+              className="h-9 w-9 rounded-md border-zinc-300 text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
             >
-              <Octagon className="h-4 w-4 fill-current" />
+              <Square className="h-3.5 w-3.5 fill-current" />
             </Button>
           ) : (
             <Button
               type="submit"
               disabled={!input.trim()}
-              size="sm"
+              size="icon"
+              aria-label={copy.sendLabel}
               style={composerAccent ? { backgroundColor: composerAccent } : undefined}
-              className={`rounded-xl text-white border-0 shadow-md disabled:opacity-40 transition-[background-color,box-shadow,transform,filter] duration-500 ease-smooth hover:-translate-y-px active:scale-95 ${
-                composerAccent ? "shadow-black/10 hover:brightness-95" : "gradient-brand shadow-teal-500/20"
+              className={`h-9 w-9 rounded-md border-0 text-white transition-[background-color,transform,filter,opacity] duration-300 ease-smooth active:scale-95 disabled:opacity-35 ${
+                composerAccent ? "hover:brightness-95" : "bg-brand-500 hover:bg-brand-700"
               }`}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="h-4 w-4"
-              >
-                <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
-              </svg>
+              <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
             </Button>
           )}
         </div>
       </div>
-      <p className="mt-2 hidden text-center text-xs text-zinc-400 sm:block">
+      <p className="mt-2 hidden text-center text-xs text-zinc-500 dark:text-zinc-400 sm:block">
         {copy.inputHint}
       </p>
     </form>
@@ -2884,7 +2882,7 @@ function ChatPageContent() {
     <div lang={localeTag} className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
       {/* Header */}
 
-      <AppHeader space={activeProject} spaceControl={<SpaceSwitcher spaces={spaces} activeId={activeProject?.id ?? null} onSwitch={(space) => void switchSpace(space)} generalLabel={copy.spacesGeneral} newSpaceHref="/projects?new=1" newSpaceLabel={copy.spacesNew} switchAria={copy.spacesSwitchAria} accent={composerAccent} />}>
+      <AppHeader space={activeProject} spaces={spaces} onSelectSpace={(space) => void switchSpace(space)} spaceControl={<SpaceSwitcher spaces={spaces} activeId={activeProject?.id ?? null} onSwitch={(space) => void switchSpace(space)} generalLabel={copy.spacesGeneral} newSpaceHref="/projects?new=1" newSpaceLabel={copy.spacesNew} switchAria={copy.spacesSwitchAria} accent={composerAccent} />}>
         <Link href="/settings?tab=status" aria-label={`Service status: ${getConnectionStatusLabel(connectionStatus, copy)}`} className="hidden px-2 text-xs text-zinc-500 lg:block">{getConnectionStatusLabel(connectionStatus, copy)}</Link>
         <button type="button" onClick={() => setCommandOpen(true)} aria-label={copy.commandOpenLabel} className="hidden rounded-md px-2 py-2 text-xs text-zinc-500 lg:block">{copy.commandOpenLabel} ⌘K</button>
         <Button variant="ghost" size="sm" onClick={() => void openHistory()} aria-label={copy.historyAria}><History className="h-4 w-4" /><span className="ml-1 hidden sm:inline">{copy.historyLabel}</span></Button>
@@ -2901,25 +2899,12 @@ function ChatPageContent() {
       )}
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1">
-        {/* Persistent desktop Spaces rail — hidden when an artifact panel is open
-            so the reading column keeps its width. */}
-        {!artifactContent && (
-          <SpacesRail
-            spaces={spaces}
-            activeId={activeProject?.id ?? null}
-            onSelect={(space) => void switchSpace(space)}
-            generalLabel={copy.spacesGeneral}
-            heading={copy.welcomeYourSpaces}
-            newSpaceLabel={copy.spacesNew}
-            newSpaceHref="/projects?new=1"
-          />
-        )}
         <div className={`flex min-w-0 w-full flex-col ${artifactContent ? "md:max-w-none md:px-3 sm:px-3" : "max-w-4xl mx-auto px-3 sm:px-4 md:px-6"}`}>
 
           {/* Viewing-a-past-topic banner */}
           {viewingSegment && (
-            <div className="sticky top-[57px] z-20 -mx-3 mb-1 flex items-center justify-between gap-2 border-b border-teal-500/20 bg-teal-500/5 px-4 py-2 text-xs backdrop-blur-md sm:-mx-4 md:-mx-6">
-              <span className="flex min-w-0 items-center gap-1.5 text-teal-700 dark:text-teal-300">
+            <div className="sticky top-[57px] z-20 -mx-3 mb-1 flex items-center justify-between gap-2 border-b border-brand-500/20 bg-brand-500/5 px-4 py-2 text-xs backdrop-blur-md sm:-mx-4 md:-mx-6">
+              <span className="flex min-w-0 items-center gap-1.5 text-brand-700 dark:text-brand-300">
                 <History className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
                   {copy.viewingTopicPrefix} <span className="font-medium">{viewingSegment.title}</span>
@@ -2928,7 +2913,7 @@ function ChatPageContent() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 shrink-0 px-2 text-xs text-teal-700 hover:text-teal-800 dark:text-teal-300"
+                className="h-7 shrink-0 px-2 text-xs text-brand-700 hover:text-brand-800 dark:text-brand-300"
                 onClick={() => void handleReturnToLatest()}
               >
                 {copy.returnToLatest}

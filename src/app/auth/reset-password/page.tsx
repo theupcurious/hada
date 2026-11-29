@@ -126,7 +126,7 @@ export default function ResetPasswordPage() {
               <span className="text-lg font-bold">H</span>
             </div>
           </Link>
-          <h1 className="mt-6 text-2xl font-bold">{copy.title}</h1>
+          <h1 className="font-display mt-6 text-3xl">{copy.title}</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {copy.subtitle}
           </p>

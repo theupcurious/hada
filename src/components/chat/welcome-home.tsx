@@ -31,7 +31,7 @@ export interface WelcomeHomeProps {
   className?: string;
 }
 
-const DEFAULT_ACCENT = "#14b8a6";
+const DEFAULT_ACCENT = "#c2410c";
 
 export function WelcomeHome({
   greeting,
@@ -80,7 +80,7 @@ export function WelcomeHome({
           )}
           <h1
             id={titleId}
-            className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 sm:text-4xl dark:text-zinc-50"
+            className="font-display mt-2 text-3xl text-zinc-950 sm:text-5xl dark:text-zinc-50"
           >
             {greeting}
           </h1>

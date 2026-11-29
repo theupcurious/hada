@@ -50,7 +50,7 @@ export function ArtifactPanel({ artifact, onClose }: ArtifactPanelProps) {
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] ${
               isDoc 
-                ? "bg-teal-500/15 text-teal-600 dark:bg-teal-500/10 dark:text-teal-400" 
+                ? "bg-brand-500/15 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400" 
                 : "bg-blue-500/15 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400"
             }`}>
               {isDoc ? "Doc" : "Canvas"}
@@ -102,8 +102,8 @@ export function ArtifactPanel({ artifact, onClose }: ArtifactPanelProps) {
             {showLoadingState ? (
               <div className="rounded-2xl border border-dashed border-zinc-200/80 px-4 py-8 dark:border-zinc-800">
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-500/10">
-                    <div className="bounce-dots text-teal-500">
+                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-500/10">
+                    <div className="bounce-dots text-brand-500">
                       <span />
                       <span />
                       <span />

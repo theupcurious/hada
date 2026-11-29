@@ -290,8 +290,8 @@ export default function ProjectsPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-              <FolderKanban className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+            <h1 className="font-display flex items-center gap-2 text-3xl text-zinc-950 dark:text-zinc-50">
+              <FolderKanban className="h-5 w-5 text-brand-600 dark:text-brand-400" />
               Spaces
             </h1>
             <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
@@ -307,7 +307,7 @@ export default function ProjectsPage() {
 
       {/* What each Space shares vs. keeps separate. */}
       <div className="mb-6 flex items-start gap-2 rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-xs leading-5 text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-400">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-500" />
+        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-500" />
         <p>
           Each Space keeps its own <strong className="font-medium text-zinc-700 dark:text-zinc-300">chat history, memory, and instructions</strong> separate from other Spaces and from General.
           Your <strong className="font-medium text-zinc-700 dark:text-zinc-300">documents and integrations</strong> (like Google and Telegram) are shared across all of them.
@@ -332,8 +332,8 @@ export default function ProjectsPage() {
                       className={cn(
                         "flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-colors",
                         active
-                          ? "border-teal-500/60 bg-teal-500/5"
-                          : "border-zinc-200 bg-white hover:border-teal-500/50 dark:border-zinc-700 dark:bg-zinc-950",
+                          ? "border-brand-500/60 bg-brand-500/5"
+                          : "border-zinc-200 bg-white hover:border-brand-500/50 dark:border-zinc-700 dark:bg-zinc-950",
                       )}
                     >
                       <span className="text-lg leading-none" aria-hidden>
@@ -443,7 +443,7 @@ export default function ProjectsPage() {
             <div
               key={project.id}
               className={cn(
-                "group rounded-2xl border border-zinc-200 bg-white/80 p-4 transition-colors hover:border-teal-500/40 dark:border-zinc-800 dark:bg-zinc-950/50",
+                "group rounded-2xl border border-zinc-200 bg-white/80 p-4 transition-colors hover:border-brand-500/40 dark:border-zinc-800 dark:bg-zinc-950/50",
                 project.archived && "opacity-60",
               )}
             >
@@ -454,7 +454,7 @@ export default function ProjectsPage() {
                     {project.name}
                     {project.instructions?.trim() ? (
                       <span
-                        className="rounded-full bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-medium text-teal-600 dark:text-teal-400"
+                        className="rounded-full bg-brand-500/10 px-1.5 py-0.5 text-[10px] font-medium text-brand-600 dark:text-brand-400"
                         title="Custom instructions: this space has its own role and style for the assistant."
                       >
                         Custom instructions
@@ -491,8 +491,8 @@ export default function ProjectsPage() {
                     variant="ghost"
                     aria-label={editingId === project.id ? "Close customization" : "Customize space"}
                     className={cn(
-                      "h-8 w-8 text-zinc-400 hover:text-teal-600",
-                      editingId === project.id && "text-teal-600",
+                      "h-8 w-8 text-zinc-400 hover:text-brand-600",
+                      editingId === project.id && "text-brand-600",
                     )}
                     onClick={() => (editingId === project.id ? setEditingId(null) : startEditing(project))}
                   >
@@ -776,7 +776,7 @@ function ToolAllowlistPicker({
           checked={limited}
           // On → preselect all gateable tools (uncheck to remove). Off → unrestricted.
           onChange={(e) => onChange(e.target.checked ? catalog.map((t) => t.name) : null)}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-teal-600"
+          className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
         />
       </label>
 
@@ -801,7 +801,7 @@ function ToolAllowlistPicker({
                         aria-label={tool.displayName}
                         checked={selected.has(tool.name)}
                         onChange={() => toggleTool(tool.name)}
-                        className="h-4 w-4 shrink-0 accent-teal-600"
+                        className="h-4 w-4 shrink-0 accent-brand-600"
                       />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-medium text-zinc-700 dark:text-zinc-200">
@@ -853,7 +853,7 @@ function IdentityPicker({
               className={cn(
                 "flex h-8 w-8 items-center justify-center rounded-lg border text-base transition-colors",
                 active
-                  ? "border-teal-500/60 bg-teal-500/10"
+                  ? "border-brand-500/60 bg-brand-500/10"
                   : "border-transparent hover:bg-zinc-100 dark:hover:bg-zinc-800/60",
               )}
             >

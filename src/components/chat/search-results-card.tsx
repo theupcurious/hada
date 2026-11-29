@@ -81,7 +81,7 @@ function SearchResultRow({ result }: { result: SearchResultItem }) {
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-zinc-900 transition-colors group-hover:text-teal-600 dark:text-zinc-100 dark:group-hover:text-teal-400">
+            <p className="truncate text-sm font-medium text-zinc-900 transition-colors group-hover:text-brand-600 dark:text-zinc-100 dark:group-hover:text-brand-400">
               {result.title || "Untitled result"}
             </p>
             <p className="mt-0.5 truncate text-xs text-zinc-400 dark:text-zinc-500">

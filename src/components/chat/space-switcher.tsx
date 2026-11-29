@@ -135,7 +135,7 @@ export function SpaceSwitcher({
           >
             <SpaceIdentity space={null} />
             <span className="min-w-0 flex-1 truncate">{generalLabel}</span>
-            {activeId === null ? <Check className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" /> : null}
+            {activeId === null ? <Check className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" /> : null}
           </button>
 
           {spaces.map((space) => (
@@ -150,7 +150,7 @@ export function SpaceSwitcher({
               <SpaceIdentity space={space} />
               <span className="min-w-0 flex-1 truncate">{space.name}</span>
               {activeId === space.id ? (
-                <Check className="h-4 w-4 shrink-0 text-teal-600 dark:text-teal-400" />
+                <Check className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
               ) : null}
             </button>
           ))}

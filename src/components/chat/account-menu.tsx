@@ -96,10 +96,10 @@ export function AccountMenu({
         aria-expanded={open}
         aria-label={accountAria}
         onClick={() => setOpen((v) => !v)}
-        className="rounded-full outline-none ring-offset-2 ring-offset-background transition-shadow focus-visible:ring-2 focus-visible:ring-teal-500/60"
+        className="rounded-full outline-none ring-offset-2 ring-offset-background transition-shadow focus-visible:ring-2 focus-visible:ring-brand-500/60"
       >
         <Avatar size="sm" className="border border-zinc-200/80 dark:border-zinc-700/80">
-          <AvatarFallback className="bg-teal-500/10 text-[11px] font-medium text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
+          <AvatarFallback className="bg-brand-500/10 text-[11px] font-medium text-brand-700 dark:bg-brand-500/15 dark:text-brand-300">
             {initials(name, email)}
           </AvatarFallback>
         </Avatar>

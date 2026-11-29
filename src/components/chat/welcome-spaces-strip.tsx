@@ -20,7 +20,7 @@ export interface WelcomeSpacesStripProps {
 }
 
 /** Fallback accent color when a space has none set. */
-const DEFAULT_ACCENT = "#14b8a6";
+const DEFAULT_ACCENT = "#c2410c";
 
 function SpaceGlyph({ emoji, color }: { emoji?: string | null; color?: string | null }) {
   if (emoji?.trim()) {

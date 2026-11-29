@@ -11,7 +11,7 @@ import { RichMessageContent } from "@/components/chat/rich-message-content";
 import { StreamingMessage } from "@/components/chat/streaming-message";
 import { AgentTraceTimeline, type TraceEvent, type ThinkingEvent } from "@/components/chat/agent-trace";
 import { buildToolStatusPills } from "@/lib/chat/tool-status";
-import { ToolStatusPills } from "@/components/chat/tool-status-pills";
+import { WorkLog } from "@/components/chat/work-log";
 import { ScheduleViewCard } from "@/components/chat/schedule-view-card";
 import { TaskPlanCard } from "@/components/chat/task-plan-card";
 import { MessageActions } from "@/components/chat/message-actions";
@@ -256,8 +256,10 @@ export function ChatMessageRow({
 
       {/* Content */}
       <div className="min-w-0 flex-1 pt-1 space-y-3" style={{ minWidth: 0 }}>
-        {/* Agent trace timeline */}
-        {message.role === "assistant" &&
+        {/* Live work log while streaming; the collapsible trace once finished */}
+        {message.role === "assistant" && message.isStreaming ? (
+          <WorkLog traces={message.traceEvents ?? []} pills={pills} />
+        ) : message.role === "assistant" &&
           (message.traceEvents?.length || message.thinkingEvents?.length) ? (
           <AgentTraceTimeline
             traces={message.traceEvents || []}
@@ -271,22 +273,13 @@ export function ChatMessageRow({
           <TaskPlanCard plan={message.plan} activeStepId={message.activeStepId} />
         ) : null}
 
-        {/* Status pills */}
-        {message.role === "assistant" && message.isStreaming && pills.length > 0 ? (
-          <ToolStatusPills pills={pills} />
-        ) : null}
-
         {/* Message content */}
         <div
           className={`min-w-0 overflow-hidden ${message.isError ? "text-red-500 dark:text-red-400" : ""}`}
         >
           {message.isStreaming && !message.content && pills.length === 0 ? (
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-zinc-200/70 bg-zinc-50/80 px-3 py-1.5 text-xs text-zinc-500 dark:border-zinc-800/70 dark:bg-zinc-950/50 dark:text-zinc-400">
-              <div className="bounce-dots">
-                <span />
-                <span />
-                <span />
-              </div>
+            <div className="mb-3 inline-flex items-center gap-2.5 text-sm text-zinc-500 dark:text-zinc-400">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500 dark:bg-brand-400" aria-hidden />
               <span>Starting…</span>
             </div>
           ) : null}
@@ -300,7 +293,7 @@ export function ChatMessageRow({
             <UserMessageContent content={message.content} />
           )}
           {message.isStreaming && message.content && (
-            <span className="inline-block h-4 w-0.5 bg-zinc-400 animate-pulse ml-0.5" />
+            <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-0.5 animate-pulse bg-brand-500 dark:bg-brand-400" aria-hidden />
           )}
         </div>
 

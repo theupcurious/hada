@@ -51,7 +51,7 @@ export function ChecklistCard({ title, groups, onAction }: ChecklistCardProps) {
       <div className="border-b border-zinc-200/70 px-4 py-3 dark:border-zinc-800/50">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5 text-xs font-medium uppercase tracking-[0.18em] text-zinc-500 dark:text-zinc-400">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-500 text-white shadow-sm">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-brand-500 text-white shadow-sm">
               <CheckSquare2 className="h-3.5 w-3.5" />
             </span>
             <span className="truncate">{title}</span>
@@ -64,7 +64,7 @@ export function ChecklistCard({ title, groups, onAction }: ChecklistCardProps) {
         <div className="mt-3">
           <div className="h-1.5 overflow-hidden rounded-full bg-zinc-200/80 dark:bg-zinc-800/80">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"
+              className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-brand-500"
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.3, ease: "easeOut" }}
@@ -103,7 +103,7 @@ export function ChecklistCard({ title, groups, onAction }: ChecklistCardProps) {
                       className={cn(
                         "flex w-full items-center gap-3 rounded-lg px-3 py-2 transition-all",
                         isChecked
-                          ? "bg-teal-50 dark:bg-teal-950/30"
+                          ? "bg-brand-50 dark:bg-brand-950/30"
                           : "hover:bg-zinc-50 dark:hover:bg-zinc-800/50",
                       )}
                     >
@@ -123,7 +123,7 @@ export function ChecklistCard({ title, groups, onAction }: ChecklistCardProps) {
                         className={cn(
                           "flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-all",
                           isChecked
-                            ? "border-teal-500 bg-teal-500 text-white shadow-sm shadow-teal-500/25 dark:border-teal-400 dark:bg-teal-400 dark:text-zinc-950"
+                            ? "border-brand-500 bg-brand-500 text-white shadow-sm shadow-brand-500/25 dark:border-brand-400 dark:bg-brand-400 dark:text-zinc-950"
                             : "border-zinc-300 text-transparent dark:border-zinc-600",
                         )}
                         aria-label={isChecked ? `Uncheck ${item}` : `Check ${item}`}

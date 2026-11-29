@@ -680,7 +680,7 @@ export function AccountTab() {
                       type="checkbox"
                       checked={reasoningEnabled}
                       onChange={(event) => setReasoningEnabled(event.target.checked)}
-                      className="h-4 w-4 rounded border-zinc-300 text-teal-600 focus:ring-teal-500 dark:border-zinc-700"
+                      className="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500 dark:border-zinc-700"
                     />
                     Enable thinking for this model
                   </label>
@@ -842,7 +842,7 @@ export function AccountTab() {
                   onChange={(event) => setPrimaryGoals(event.target.value)}
                   rows={2}
                   placeholder="Protect focus time, turn ideas into docs, stay on top of projects"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-teal-400"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-brand-400"
                 />
               </div>
 
@@ -853,7 +853,7 @@ export function AccountTab() {
                   onChange={(event) => setCalendarHabits(event.target.value)}
                   rows={2}
                   placeholder="Avoid mornings, batch meetings, protect 2h focus blocks"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-teal-400"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-brand-400"
                 />
               </div>
 
@@ -864,7 +864,7 @@ export function AccountTab() {
                   onChange={(event) => setCurrentProjects(event.target.value)}
                   rows={2}
                   placeholder="Agent 2026, Parenting with AI"
-                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-teal-400"
+                  className="w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-brand-400"
                 />
               </div>
 
@@ -888,13 +888,13 @@ export function AccountTab() {
                   onClick={() => setPersona(p.id)}
                   className={`rounded-lg border p-3 text-left transition-all ${
                     persona === p.id
-                      ? "border-teal-500 bg-teal-50 shadow-sm dark:border-teal-400 dark:bg-teal-950/30"
+                      ? "border-brand-500 bg-brand-50 shadow-sm dark:border-brand-400 dark:bg-brand-950/30"
                       : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-700 dark:hover:border-zinc-600"
                   }`}
                 >
                   <p className={`text-sm font-medium ${
                     persona === p.id
-                      ? "text-teal-700 dark:text-teal-300"
+                      ? "text-brand-700 dark:text-brand-300"
                       : "text-zinc-900 dark:text-zinc-100"
                   }`}>
                     {p.name}
@@ -924,7 +924,7 @@ export function AccountTab() {
               placeholder="e.g., Always respond in Korean when I write in Korean. Prefer metric units."
               rows={3}
               maxLength={1000}
-              className="mt-2 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-teal-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-teal-400"
+              className="mt-2 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-brand-400"
             />
             <p className="mt-1 text-right text-xs text-zinc-400">
               {customInstructions.length}/1000

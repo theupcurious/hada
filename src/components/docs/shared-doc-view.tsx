@@ -121,15 +121,15 @@ export function SharedDocView({
   };
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.12),_transparent_30%),linear-gradient(180deg,_#fafafa,_#f4f4f5)] text-zinc-950 dark:bg-[radial-gradient(circle_at_top,_rgba(20,184,166,0.16),_transparent_35%),linear-gradient(180deg,_#09090b,_#111827)] dark:text-zinc-50">
+    <div className="min-h-dvh bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-50">
       <div className="mx-auto flex min-h-dvh max-w-5xl flex-col px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-6 flex flex-col gap-4 rounded-3xl border border-white/70 bg-white/80 p-5 shadow-sm backdrop-blur dark:border-zinc-800/80 dark:bg-zinc-900/80">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-teal-600 dark:text-teal-400">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-brand-600 dark:text-brand-400">
                 Shared Hada Doc
               </p>
-              <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
+              <h1 className="font-display mt-2 text-3xl text-zinc-950 dark:text-zinc-50">
                 {title}
               </h1>
               <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">

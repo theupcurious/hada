@@ -22,22 +22,22 @@ import type { TraceEvent, ThinkingEvent } from "@/lib/chat/types";
 export type { TraceEvent, ThinkingEvent };
 
 const TOOL_META: Record<string, { icon: typeof Search; label: string; color: string }> = {
-  web_search: { icon: Search, label: "Web Search", color: "text-blue-500" },
-  web_fetch: { icon: Globe, label: "Web Fetch", color: "text-cyan-500" },
-  save_memory: { icon: Bookmark, label: "Save Memory", color: "text-violet-500" },
-  recall_memory: { icon: BookOpen, label: "Recall Memory", color: "text-violet-400" },
-  schedule_task: { icon: Clock, label: "Schedule Task", color: "text-amber-500" },
-  google_calendar_list: { icon: CalendarDays, label: "Calendar List", color: "text-green-500" },
-  google_calendar_get: { icon: CalendarDays, label: "Calendar Get", color: "text-green-500" },
-  google_calendar_create: { icon: CalendarDays, label: "Calendar Create", color: "text-green-500" },
-  google_calendar_update: { icon: CalendarDays, label: "Calendar Update", color: "text-green-500" },
-  google_calendar_delete: { icon: CalendarDays, label: "Calendar Delete", color: "text-red-400" },
-  plan_task: { icon: Brain, label: "Plan Task", color: "text-teal-500" },
-  delegate_task: { icon: Zap, label: "Delegate Task", color: "text-orange-500" },
+  web_search: { icon: Search, label: "Web Search", color: "text-zinc-500 dark:text-zinc-400" },
+  web_fetch: { icon: Globe, label: "Web Fetch", color: "text-zinc-500 dark:text-zinc-400" },
+  save_memory: { icon: Bookmark, label: "Save Memory", color: "text-zinc-500 dark:text-zinc-400" },
+  recall_memory: { icon: BookOpen, label: "Recall Memory", color: "text-zinc-500 dark:text-zinc-400" },
+  schedule_task: { icon: Clock, label: "Schedule Task", color: "text-zinc-500 dark:text-zinc-400" },
+  google_calendar_list: { icon: CalendarDays, label: "Calendar List", color: "text-zinc-500 dark:text-zinc-400" },
+  google_calendar_get: { icon: CalendarDays, label: "Calendar Get", color: "text-zinc-500 dark:text-zinc-400" },
+  google_calendar_create: { icon: CalendarDays, label: "Calendar Create", color: "text-zinc-500 dark:text-zinc-400" },
+  google_calendar_update: { icon: CalendarDays, label: "Calendar Update", color: "text-zinc-500 dark:text-zinc-400" },
+  google_calendar_delete: { icon: CalendarDays, label: "Calendar Delete", color: "text-zinc-500 dark:text-zinc-400" },
+  plan_task: { icon: Brain, label: "Plan Task", color: "text-zinc-500 dark:text-zinc-400" },
+  delegate_task: { icon: Zap, label: "Delegate Task", color: "text-zinc-500 dark:text-zinc-400" },
 };
 
 function getToolMeta(name: string) {
-  return TOOL_META[name] || { icon: Zap, label: name, color: "text-zinc-400" };
+  return TOOL_META[name] || { icon: Zap, label: name, color: "text-zinc-500 dark:text-zinc-400" };
 }
 
 function formatDuration(ms: number): string {
@@ -73,15 +73,15 @@ function AgentTraceCard({ trace }: { trace: TraceEvent }) {
     >
       <button
         onClick={() => setExpanded(!expanded)}
-        className="group flex w-full min-w-0 items-center gap-2.5 rounded-lg bg-zinc-100/80 px-3 py-2 text-left transition-colors hover:bg-zinc-200/80 dark:bg-zinc-800/60 dark:hover:bg-zinc-700/60"
+        className="group flex w-full min-w-0 items-center gap-2.5 rounded-md border-b border-zinc-200/70 px-2 py-2 text-left transition-colors hover:bg-zinc-900/[0.03] dark:border-zinc-800/70 dark:hover:bg-white/[0.03]"
       >
         {/* Status dot */}
         {trace.status === "running" ? (
-          <span className="h-2 w-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
+          <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-brand-500" />
         ) : trace.status === "error" ? (
           <XCircle className="h-3.5 w-3.5 text-red-400 shrink-0" />
         ) : (
-          <CheckCircle2 className="h-3.5 w-3.5 text-green-500 shrink-0" />
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
         )}
 
         {/* Tool icon and name */}
@@ -95,13 +95,7 @@ function AgentTraceCard({ trace }: { trace: TraceEvent }) {
 
         {/* Latency badge */}
         {trace.durationMs != null && (
-          <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full shrink-0 ${
-            trace.durationMs < 1000
-              ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400"
-              : trace.durationMs < 3000
-              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
-              : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400"
-          }`}>
+          <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-500 dark:text-zinc-400">
             {formatDuration(trace.durationMs)}
           </span>
         )}
@@ -175,7 +169,7 @@ function ThinkingCard({ content }: { content: string }) {
         onClick={() => setExpanded(!expanded)}
         className="group flex w-full min-w-0 items-center gap-2.5 rounded-lg bg-zinc-100/80 px-3 py-2 text-left transition-colors hover:bg-zinc-200/80 dark:bg-zinc-900/60 dark:hover:bg-zinc-800/70"
       >
-        <Brain className="h-3.5 w-3.5 text-teal-500 shrink-0" />
+        <Brain className="h-3.5 w-3.5 text-brand-500 shrink-0" />
         <span className="shrink-0 text-xs font-medium text-zinc-700 dark:text-zinc-200">Reasoning</span>
         <span className="min-w-0 flex-1 truncate text-xs text-zinc-500 dark:text-zinc-400">
           {truncateStr(content, 80)}
@@ -257,23 +251,25 @@ function TraceTimeline({
     return (
       <button
         onClick={() => setCollapsed(false)}
-        className="mb-2 flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300"
+        aria-expanded={false}
+        className="mb-1 -ml-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-zinc-500 transition-colors hover:bg-zinc-900/[0.04] hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-200"
       >
         <ChevronRight className="h-3 w-3 shrink-0" />
-        <span>{summaryText}{durationText}</span>
+        <span><span className="font-medium">Show work</span> · {summaryText}{durationText}</span>
       </button>
     );
   }
 
   return (
-    <div className="space-y-1.5 mb-2">
+    <div className="mb-2">
       {!isStreaming && (
         <button
           onClick={() => setCollapsed(true)}
-          className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-300"
+          aria-expanded={true}
+          className="-ml-2 flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-zinc-900/[0.04] hover:text-zinc-800 dark:text-zinc-400 dark:hover:bg-white/[0.05] dark:hover:text-zinc-200"
         >
           <ChevronDown className="h-3 w-3 shrink-0" />
-          <span>Hide steps</span>
+          <span>Hide work</span>
         </button>
       )}
       <TimelineItemsList items={items} />
@@ -342,11 +338,11 @@ function DelegationTraceGroup({
         className="flex w-full items-center gap-2.5 rounded-lg border border-orange-200/70 bg-orange-50/70 px-3 py-2 text-left transition-colors hover:bg-orange-100/70 dark:border-orange-900/40 dark:bg-orange-950/20 dark:hover:bg-orange-950/30"
       >
         {header.status === "running" ? (
-          <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400 animate-pulse" />
+          <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-brand-500" />
         ) : header.status === "error" ? (
           <XCircle className="h-3.5 w-3.5 shrink-0 text-red-400" />
         ) : (
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-500" />
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-400" />
         )}
         <Zap className="h-3.5 w-3.5 shrink-0 text-orange-500" />
         <span className="text-xs font-medium text-zinc-700 dark:text-zinc-200">

@@ -136,7 +136,7 @@ function SettingsContent() {
                     className={cn(
                       "inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition-colors",
                       isActive
-                        ? "border-teal-500/60 bg-teal-500/10 text-zinc-950 shadow-sm shadow-teal-500/10 dark:text-zinc-50"
+                        ? "border-brand-500/60 bg-brand-500/10 text-zinc-950 shadow-sm shadow-brand-500/10 dark:text-zinc-50"
                         : "border-zinc-200/70 bg-white/70 text-zinc-600 dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-300",
                     )}
                   >
@@ -183,7 +183,7 @@ function SettingsContent() {
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="w-full justify-start rounded-lg px-3 py-2 text-left transition-all duration-200 data-[state=active]:border-l-2 data-[state=active]:border-l-teal-500 data-[state=active]:bg-muted data-[state=active]:shadow-sm"
+                  className="w-full justify-start rounded-lg px-3 py-2 text-left transition-all duration-200 data-[state=active]:border-l-2 data-[state=active]:border-l-brand-500 data-[state=active]:bg-muted data-[state=active]:shadow-sm"
                 >
                   <Icon className="mr-2 h-4 w-4" />
                   {tab.label}

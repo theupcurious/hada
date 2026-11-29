@@ -1,73 +1,124 @@
 "use client";
 
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X } from "lucide-react";
+import { AppSidebar, SpaceGlyph } from "@/components/app/app-sidebar";
+import type { Space } from "@/components/chat/space-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
-import { cn } from "@/lib/utils";
 
-interface HeaderProps { children?: ReactNode; spaceControl?: ReactNode; space?: { id: string; name: string } | null; }
-const labels = {
-  en: ["Chat", "Spaces", "Docs", "Workflows", "Activity", "Settings", "More", "General"],
-  ko: ["채팅", "스페이스", "문서", "워크플로우", "활동", "설정", "더 보기", "일반"],
-  ja: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ", "設定", "その他", "一般"],
-  zh: ["聊天", "空间", "文档", "工作流", "活动", "设置", "更多", "通用"],
-};
-const paths = ["/chat", "/projects", "/docs", "/workflows", "/activity", "/settings"];
-
-export function AppHeader(props: HeaderProps) {
-  return <Suspense fallback={<div className="h-24 border-b border-border" />}><HeaderContent {...props} /></Suspense>;
+interface HeaderProps {
+  children?: ReactNode;
+  /** Mobile-only space control (the chat page's switcher); the sidebar lists spaces on desktop. */
+  spaceControl?: ReactNode;
+  space?: { id: string; name: string; emoji?: string | null; color?: string | null } | null;
+  /** The chat page passes its list and in-place switcher so the sidebar stays in sync. */
+  spaces?: readonly Space[];
+  onSelectSpace?: (space: Space | null) => void;
 }
 
-function HeaderContent({ children, space, spaceControl }: HeaderProps) {
+const labels = {
+  en: { general: "General", openNav: "Open navigation", closeNav: "Close navigation", space: "Space" },
+  ko: { general: "일반", openNav: "메뉴 열기", closeNav: "메뉴 닫기", space: "스페이스" },
+  ja: { general: "一般", openNav: "メニューを開く", closeNav: "メニューを閉じる", space: "スペース" },
+  zh: { general: "通用", openNav: "打开导航", closeNav: "关闭导航", space: "空间" },
+};
+
+/**
+ * App chrome: a persistent left sidebar on desktop (fixed; `body:has([data-app-sidebar])`
+ * in globals.css reserves its width) and a slim top bar holding page actions. On small
+ * screens the sidebar becomes a slide-out drawer behind the menu button.
+ */
+export function AppHeader(props: HeaderProps) {
+  return <Suspense fallback={<div className="h-14 border-b border-border" />}><HeaderContent {...props} /></Suspense>;
+}
+
+function HeaderContent({ children, space, spaceControl, spaces, onSelectSpace }: HeaderProps) {
   const pathname = usePathname();
   const params = useSearchParams();
   const locale = useResolvedLocale();
   const copy = labels[locale];
-  const projectId = space === undefined ? params.get("project") : space?.id;
-  const [resolved, setResolved] = useState<{ id: string; name: string } | null>(null);
-  const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLDivElement>(null);
+  // The chat page seeds its space from the URL only in the browser, so fall back to
+  // the URL (which the server sees too) until it has one — keeps hydration in sync.
+  const projectId = space?.id ?? params.get("project");
+  const [resolved, setResolved] = useState<{ id: string; name: string; emoji?: string | null; color?: string | null } | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!projectId || space !== undefined) return;
     let cancelled = false;
-    void fetch(`/api/projects/${encodeURIComponent(projectId)}`).then((r) => r.ok ? r.json() : null)
+    void fetch(`/api/projects/${encodeURIComponent(projectId)}`).then((r) => (r.ok ? r.json() : null))
       .then((data) => { if (!cancelled) setResolved(data?.project ?? null); }).catch(() => {});
     return () => { cancelled = true; };
   }, [projectId, space]);
+
   useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent) => { if (!menu.current?.contains(event.target as Node)) setOpen(false); };
-    const key = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); } };
-    document.addEventListener("mousedown", close); document.addEventListener("keydown", key);
-    return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", key); };
-  }, [open]);
-  const href = (path: string) => projectId ? `${path}?project=${encodeURIComponent(projectId)}` : path;
-  const active = (path: string) => pathname === path || (path === "/workflows" && pathname === "/settings" && params.get("tab") === "tasks");
-  const linkClass = (selected: boolean) => cn("rounded-md px-3 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-teal-500", selected ? "bg-teal-500/10 text-teal-700 dark:text-teal-300" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800");
-  return <header className="sticky top-0 z-30 shrink-0 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
-    <div className="flex min-h-14 items-center justify-between gap-2 px-3 sm:px-5">
-      <div className="flex min-w-0 items-center gap-3">
-        <Link href={href("/chat")} className="flex shrink-0 items-center gap-2 font-semibold"><Image src="/hada-logo.png" alt="" width={24} height={24} />Hada</Link>
-        {spaceControl ?? <Link href={href("/chat")} aria-label={`Active space: ${space?.name || (resolved?.id === projectId ? resolved?.name : "") || (projectId ? "Space" : copy[7])}`} className="max-w-36 truncate rounded-full border border-zinc-200 px-2 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
-          {space?.name || (resolved?.id === projectId ? resolved?.name : "") || (projectId ? "Space" : copy[7])}
-        </Link>}
-      </div>
-      <div className="flex shrink-0 items-center gap-1">{children ?? <ThemeToggle />}</div>
-    </div>
-    <nav aria-label="Main navigation" className="flex items-center gap-0.5 px-2 pb-2 sm:px-4">
-      {paths.map((path, i) => <Link key={path} href={href(path)} aria-current={active(path) ? "page" : undefined}
-        className={cn(linkClass(active(path)), i !== 0 && i !== 2 && !active(path) && "hidden sm:block")}>{copy[i]}</Link>)}
-      <div className="relative ml-auto sm:hidden" ref={menu}>
-        <button ref={toggle} type="button" aria-expanded={open} aria-controls="app-more-navigation" onClick={() => setOpen(!open)} className="flex items-center gap-1 rounded-md px-3 py-2 text-sm">{copy[6]}<ChevronDown className="h-4 w-4" /></button>
-        {open && <div id="app-more-navigation" className="absolute right-0 top-full z-50 mt-1 grid w-48 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
-          {paths.map((path, i) => <Link key={path} href={href(path)} className={linkClass(active(path))} onClick={() => setOpen(false)}>{copy[i]}</Link>)}
-        </div>}
-      </div>
-    </nav>
-  </header>;
+    if (!drawerOpen) return;
+    closeButton.current?.focus();
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setDrawerOpen(false); toggle.current?.focus(); }
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [drawerOpen]);
+
+  // A space without a name yet is the chat page's URL seed; render it like the server did.
+  const candidate = space ?? (resolved?.id === projectId ? resolved : null);
+  const activeSpace = candidate?.name ? candidate : null;
+  const spaceName = activeSpace?.name || (projectId ? copy.space : copy.general);
+  const isWorkflowsTab = pathname === "/settings" && params.get("tab") === "tasks";
+  const sidebarProps = { locale, pathname, isWorkflowsTab, activeSpaceId: projectId, spaces, onSelectSpace };
+  const spaceChip = (
+    <Link href={projectId ? `/chat?project=${encodeURIComponent(projectId)}` : "/chat"} aria-label={`Active space: ${spaceName}`}
+      className="flex max-w-44 items-center gap-2 truncate rounded-md px-2 py-1 text-sm text-zinc-600 hover:bg-zinc-900/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.05]">
+      <SpaceGlyph space={activeSpace ? { id: activeSpace.id, name: activeSpace.name, emoji: activeSpace.emoji, color: activeSpace.color } : null} />
+      <span className="truncate">{spaceName}</span>
+    </Link>
+  );
+
+  return (
+    <>
+      <aside data-app-sidebar className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 md:block">
+        <AppSidebar {...sidebarProps} />
+      </aside>
+
+      <header className="sticky top-0 z-30 shrink-0 border-b border-zinc-200 bg-zinc-50/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+        <div className="flex min-h-14 items-center justify-between gap-2 px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <button ref={toggle} type="button" aria-label={copy.openNav} aria-expanded={drawerOpen} aria-controls="app-nav-drawer"
+              onClick={() => setDrawerOpen(true)}
+              className="-ml-1 flex h-10 w-10 items-center justify-center rounded-md text-zinc-700 hover:bg-zinc-900/[0.05] dark:text-zinc-300 dark:hover:bg-white/[0.06] md:hidden">
+              <Menu className="h-5 w-5" aria-hidden />
+            </button>
+            <span className="md:hidden">{spaceControl ?? spaceChip}</span>
+            <span className="hidden md:block">{spaceChip}</span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1">{children ?? <span className="md:hidden"><ThemeToggle /></span>}</div>
+        </div>
+      </header>
+
+      <AnimatePresence>
+        {drawerOpen && (
+          <div className="fixed inset-0 z-50 md:hidden">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-zinc-950/40" onClick={() => setDrawerOpen(false)} aria-hidden />
+            <motion.aside id="app-nav-drawer" role="dialog" aria-modal="true" aria-label={copy.openNav}
+              initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", stiffness: 380, damping: 36 }}
+              className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-zinc-200 bg-zinc-50 shadow-xl dark:border-zinc-800 dark:bg-zinc-950">
+              <button ref={closeButton} type="button" aria-label={copy.closeNav} onClick={() => { setDrawerOpen(false); toggle.current?.focus(); }}
+                className="absolute right-2 top-3 flex h-10 w-10 items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-900/[0.05] dark:text-zinc-300">
+                <X className="h-5 w-5" aria-hidden />
+              </button>
+              <AppSidebar {...sidebarProps} onNavigate={() => setDrawerOpen(false)} />
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
+  );
 }

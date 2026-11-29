@@ -94,8 +94,8 @@ export default function ActivityPage() {
           </Button>
         </Link>
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50">
-            <Clock className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+          <h1 className="font-display flex items-center gap-2 text-3xl text-zinc-950 dark:text-zinc-50">
+            <Clock className="h-5 w-5 text-brand-600 dark:text-brand-400" />
             Activity
           </h1>
           <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
@@ -278,7 +278,7 @@ function ActivityRow({ run }: { run: ActivityRun }) {
                   ) : (
                     <span
                       className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: run.project.color || "#14b8a6" }}
+                      style={{ backgroundColor: run.project.color || "#c2410c" }}
                     />
                   )}
                   {run.project.name}
@@ -328,7 +328,7 @@ function ActivityRow({ run }: { run: ActivityRun }) {
 
       {resultHref ? (
         <div className="mt-3">
-          <Link href={resultHref} className="text-xs font-medium text-teal-700 hover:underline dark:text-teal-300">
+          <Link href={resultHref} className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
             Open conversation →
           </Link>
         </div>
@@ -359,7 +359,7 @@ function StatusPill({
   status: { label: string; tone: "success" | "warning" | "error" | "running" };
 }) {
   const config = {
-    success: { icon: CheckCircle2, className: "text-teal-600 dark:text-teal-400" },
+    success: { icon: CheckCircle2, className: "text-brand-600 dark:text-brand-400" },
     warning: { icon: AlertTriangle, className: "text-amber-600 dark:text-amber-400" },
     error: { icon: XCircle, className: "text-red-500" },
     running: { icon: Clock, className: "text-amber-500 animate-pulse" },
