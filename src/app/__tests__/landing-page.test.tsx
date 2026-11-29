@@ -4,7 +4,7 @@ import Home from "@/app/page";
 import { takePendingTask } from "@/lib/pending-task";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, prefetch: vi.fn() }) }));
 vi.mock("@/lib/hooks/use-resolved-locale", () => ({ useResolvedLocale: () => "en" }));
 
 function memoryStorage(): Storage {
@@ -34,6 +34,7 @@ describe("landing page", () => {
 
     fireEvent.click(screen.getAllByRole("button", { name: /Start task/ })[0]);
     expect(push).toHaveBeenCalledWith("/auth/signup");
+    expect(screen.getAllByRole("button", { name: /Starting/ })[0]).toBeDisabled();
     expect(takePendingTask()?.text).toBe("Look at my calendar and plan focus time around my meetings this week.");
   });
 
@@ -41,6 +42,18 @@ describe("landing page", () => {
     render(<Home />);
     fireEvent.click(screen.getAllByRole("button", { name: /Start task/ })[0]);
     expect(push).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("Type a task first");
+  });
+
+  it("opens a sample result and explains the Space chip", () => {
+    render(<Home />);
+    fireEvent.click(screen.getAllByRole("button", { name: "See the result" })[0]);
+    expect(screen.getByRole("heading", { name: "EU AI rules: quarterly briefing", hidden: true })).toBeInTheDocument();
+
+    const chip = screen.getByRole("button", { name: "General" });
+    fireEvent.click(chip);
+    expect(chip).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText(/New tasks start in General/)).toBeInTheDocument();
   });
 
   it("filters the examples", () => {

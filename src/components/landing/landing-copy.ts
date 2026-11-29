@@ -38,6 +38,21 @@ export interface LandingCopy {
   workflows: (n: number) => string;
   closingTitle: string;
   closingPlaceholder: string;
+  audience: string;
+  emptyHint: string;
+  starting: string;
+  /** Shown when the Space chip is clicked. */
+  spaceHint: string;
+  seeResult: string;
+  sampleNote: string;
+  close: string;
+  freePrice: string;
+  soonPrice: string;
+  messageNote: string;
+  startFree: string;
+  privacy: string;
+  terms: string;
+  contact: string;
   footerTagline: string;
 }
 
@@ -77,7 +92,7 @@ const EN: LandingCopy = {
   ],
   howTitle: "How it works",
   how: [
-    { title: "Say what you need", body: "One sentence is enough. Pick a Space and Hada works with that Space's instructions, memory and tools." },
+    { title: "Say what you need", body: "One sentence is enough. Tasks start in General; add Spaces for projects, each with its own instructions, memory and tools." },
     { title: "Watch it work", body: "Each search, source and draft shows up as it happens. Anything risky, like sending an email, waits for your OK." },
     { title: "Keep it, or repeat it", body: "Results go to Docs with their sources. Turn any task into a workflow that runs every morning or every Monday." },
   ],
@@ -86,6 +101,20 @@ const EN: LandingCopy = {
   workflows: (n) => (n === 1 ? "1 scheduled workflow" : `${n} scheduled workflows`),
   closingTitle: "Give it something to do.",
   closingPlaceholder: "Plan a 3-day trip to Kyoto in April and save it as a doc",
+  audience: "For busy people and small teams who'd rather hand off research, writing and inbox work.",
+  emptyHint: "Type a task first, or pick one of the examples below.",
+  starting: "Starting…",
+  spaceHint: "New tasks start in General. Once you're in, add Spaces for your projects, each with its own instructions, memory and tools.",
+  seeResult: "See the result",
+  sampleNote: "Sample result, shortened for this page. Real tasks use live sources and your own accounts.",
+  close: "Close",
+  freePrice: "No card needed",
+  soonPrice: "Coming soon",
+  messageNote: "A message is one request to Hada: something you send, a regenerated answer, or a workflow run. The searches and steps inside it don't count extra.",
+  startFree: "Start free",
+  privacy: "Privacy",
+  terms: "Terms",
+  contact: "Contact",
   footerTagline: "Hada (하다) means “to do”.",
 };
 
@@ -125,7 +154,7 @@ const KO: LandingCopy = {
   ],
   howTitle: "이렇게 작동해요",
   how: [
-    { title: "필요한 걸 말하세요", body: "한 문장이면 충분해요. 스페이스를 고르면 그 스페이스의 지침, 기억, 도구로 일해요." },
+    { title: "필요한 걸 말하세요", body: "한 문장이면 충분해요. 작업은 ‘일반’에서 시작하고, 프로젝트별 스페이스를 만들면 각각의 지침, 기억, 도구로 일해요." },
     { title: "일하는 과정을 보세요", body: "검색, 출처, 초안이 진행되는 대로 보여요. 메일 보내기처럼 위험한 작업은 승인을 기다려요." },
     { title: "저장하거나 반복하세요", body: "결과는 출처와 함께 문서에 저장돼요. 어떤 작업이든 매일 아침이나 매주 월요일에 실행되는 워크플로로 만들 수 있어요." },
   ],
@@ -134,6 +163,20 @@ const KO: LandingCopy = {
   workflows: (n) => `예약 워크플로 ${n}개`,
   closingTitle: "할 일을 맡겨 보세요.",
   closingPlaceholder: "4월 교토 3일 여행 계획을 세워서 문서로 저장해 줘",
+  audience: "조사, 글쓰기, 메일 정리를 맡기고 싶은 바쁜 개인과 작은 팀을 위해 만들었어요.",
+  emptyHint: "먼저 할 일을 입력하거나 아래 예시 중 하나를 고르세요.",
+  starting: "시작하는 중…",
+  spaceHint: "새 작업은 ‘일반’에서 시작해요. 로그인한 뒤 프로젝트별 스페이스를 만들면 각각의 지침, 기억, 도구로 일해요.",
+  seeResult: "결과 보기",
+  sampleNote: "이 페이지용으로 줄인 예시 결과예요. 실제 작업은 실시간 출처와 내 계정을 사용해요.",
+  close: "닫기",
+  freePrice: "카드 등록 없이",
+  soonPrice: "곧 출시",
+  messageNote: "메시지는 Hada에게 보내는 요청 한 번이에요. 보낸 메시지, 다시 생성한 답변, 워크플로 실행이 각각 1개로 계산되고, 그 안의 검색과 단계는 따로 세지 않아요.",
+  startFree: "무료로 시작",
+  privacy: "개인정보 처리방침",
+  terms: "이용약관",
+  contact: "문의",
   footerTagline: "하다: 일을 해내다.",
 };
 
@@ -173,7 +216,7 @@ const JA: LandingCopy = {
   ],
   howTitle: "使い方",
   how: [
-    { title: "やりたいことを伝える", body: "一文で十分です。スペースを選ぶと、そのスペースの指示・記憶・ツールで動きます。" },
+    { title: "やりたいことを伝える", body: "一文で十分です。タスクは「一般」で始まり、プロジェクトごとのスペースではそれぞれの指示・記憶・ツールで動きます。" },
     { title: "作業を見守る", body: "検索、出典、下書きが進むたびに表示されます。メール送信などのリスクのある操作は承認を待ちます。" },
     { title: "残す、または繰り返す", body: "結果は出典付きで文書に保存。どんなタスクも毎朝や毎週月曜に動くワークフローにできます。" },
   ],
@@ -182,6 +225,20 @@ const JA: LandingCopy = {
   workflows: (n) => `定期ワークフロー ${n} 件`,
   closingTitle: "何か頼んでみましょう。",
   closingPlaceholder: "4月の京都3日間の旅行プランを作って文書に保存して",
+  audience: "リサーチ、執筆、メール対応を任せたい、忙しい個人と小さなチームのために。",
+  emptyHint: "まずタスクを入力するか、下の例から選んでください。",
+  starting: "開始しています…",
+  spaceHint: "新しいタスクは「一般」で始まります。ログイン後、プロジェクトごとにスペースを作ると、それぞれの指示・記憶・ツールで動きます。",
+  seeResult: "結果を見る",
+  sampleNote: "このページ用に短くしたサンプル結果です。実際のタスクはリアルタイムの出典とご自身のアカウントを使います。",
+  close: "閉じる",
+  freePrice: "カード登録不要",
+  soonPrice: "近日公開",
+  messageNote: "メッセージは Hada への依頼1回分です。送信したメッセージ、再生成した回答、ワークフローの実行がそれぞれ1回。その中の検索や手順は別に数えません。",
+  startFree: "無料ではじめる",
+  privacy: "プライバシー",
+  terms: "利用規約",
+  contact: "お問い合わせ",
   footerTagline: "Hada（하다）は韓国語で「する」という意味です。",
 };
 
@@ -221,7 +278,7 @@ const ZH: LandingCopy = {
   ],
   howTitle: "如何运作",
   how: [
-    { title: "说出你的需求", body: "一句话就够了。选择一个空间，Hada 会使用该空间的指令、记忆和工具。" },
+    { title: "说出你的需求", body: "一句话就够了。任务从“通用”开始；为项目创建空间后，Hada 会使用该空间的指令、记忆和工具。" },
     { title: "看它工作", body: "每次搜索、每个来源和草稿都会实时显示。发送邮件等有风险的操作会等待你的确认。" },
     { title: "保存或重复", body: "结果连同来源保存到文档。任何任务都能变成每天早上或每周一运行的工作流。" },
   ],
@@ -230,6 +287,20 @@ const ZH: LandingCopy = {
   workflows: (n) => `${n} 个定时工作流`,
   closingTitle: "交给它一件事吧。",
   closingPlaceholder: "规划一次四月京都三日游，并保存为文档",
+  audience: "为忙碌的个人和小团队而做，把研究、写作和邮件处理交给它。",
+  emptyHint: "先输入一个任务，或从下面的示例中选一个。",
+  starting: "正在开始…",
+  spaceHint: "新任务从“通用”开始。登录后可以为项目创建空间，每个空间有自己的指令、记忆和工具。",
+  seeResult: "查看结果",
+  sampleNote: "为本页缩短的示例结果。真实任务会使用实时来源和你自己的账户。",
+  close: "关闭",
+  freePrice: "无需绑定银行卡",
+  soonPrice: "即将推出",
+  messageNote: "一条消息就是一次对 Hada 的请求：你发送的内容、重新生成的回答或一次工作流运行。其中的搜索和步骤不额外计数。",
+  startFree: "免费开始",
+  privacy: "隐私",
+  terms: "条款",
+  contact: "联系我们",
   footerTagline: "Hada（하다）在韩语中意为“做”。",
 };
 

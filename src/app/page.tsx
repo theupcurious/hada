@@ -4,12 +4,15 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEven
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, FileText, Loader2 } from "lucide-react";
 import { LANDING_COPY, type ExampleKind } from "@/components/landing/landing-copy";
+import { LANDING_SAMPLES } from "@/components/landing/landing-samples";
+import { SampleDialog } from "@/components/landing/sample-dialog";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
 import { savePendingTask, MAX_PENDING_TASK_LENGTH } from "@/lib/pending-task";
 import { PLAN_LIMITS } from "@/lib/usage/plans";
 import type { AppLocale } from "@/lib/i18n";
+import { CONTACT_EMAIL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const FILTERS: Array<"all" | ExampleKind> = ["all", "research", "writing", "inbox", "recurring"];
@@ -51,6 +54,10 @@ export default function Home() {
   const [focused, setFocused] = useState(false);
   const [closingTask, setClosingTask] = useState("");
   const [filter, setFilter] = useState<"all" | ExampleKind>("all");
+  const [emptyHint, setEmptyHint] = useState(false);
+  const [spaceOpen, setSpaceOpen] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [openSample, setOpenSample] = useState<number | null>(null);
   const heroInputRef = useRef<HTMLTextAreaElement>(null);
   const starterTasks = useMemo(() => copy.starters.map((s) => s.task), [copy]);
   const typing = !task && !focused && !reduceMotion;
@@ -60,22 +67,37 @@ export default function Home() {
 
   /** Keep the task and send the visitor on: signup for new visitors, straight to chat if signed in (middleware redirects). */
   const start = (text: string) => {
+    setStarting(true);
     savePendingTask(text);
     router.push("/auth/signup");
   };
 
+  // Load the signup page early so "Start task" feels instant.
+  useEffect(() => {
+    router.prefetch?.("/auth/signup");
+  }, [router]);
+
+  // Coming back with the browser's Back button restores this page from cache; don't leave the button spinning.
+  useEffect(() => {
+    const reset = () => setStarting(false);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
   const fillTask = (text: string) => {
     setTask(text);
+    setEmptyHint(false);
     const box = heroInputRef.current;
     if (!box) return;
     box.focus();
     window.requestAnimationFrame(() => box.setSelectionRange(text.length, text.length));
-    box.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+    box.scrollIntoView?.({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
   };
 
   const submitHero = (event?: FormEvent) => {
     event?.preventDefault();
     if (!task.trim()) {
+      setEmptyHint(true);
       heroInputRef.current?.focus();
       return;
     }
@@ -115,6 +137,7 @@ export default function Home() {
             <p className={cn("text-xs font-semibold uppercase text-brand-600", isCjk(locale) ? "tracking-[0.06em]" : "tracking-[0.16em]")}>{copy.eyebrow}</p>
             <h1 className={cn("font-display mt-4 text-[2.75rem] leading-[1.05] sm:text-7xl", display)}>{copy.heroTitle}</h1>
             <p className="mt-5 max-w-xl text-base text-zinc-600 sm:text-lg">{copy.heroLead}</p>
+            <p className="mt-3 max-w-xl text-sm text-zinc-500">{copy.audience}</p>
 
             <form onSubmit={submitHero} className="mt-9 w-full rounded-xl border border-zinc-900/20 bg-white text-left shadow-[0_1px_0_rgba(26,23,20,0.04),0_18px_40px_-18px_rgba(26,23,20,0.28)] focus-within:border-zinc-600 sm:mt-11">
               <div className="relative">
@@ -123,7 +146,7 @@ export default function Home() {
                   id="hero-task"
                   ref={heroInputRef}
                   value={task}
-                  onChange={(e) => setTask(e.target.value)}
+                  onChange={(e) => { setTask(e.target.value); setEmptyHint(false); }}
                   onKeyDown={onHeroKeyDown}
                   onFocus={() => setFocused(true)}
                   onBlur={() => setFocused(false)}
@@ -140,14 +163,26 @@ export default function Home() {
                 )}
               </div>
               <div className="flex items-center justify-between gap-3 px-3 pb-3 pl-4 sm:pl-5">
-                <span className="flex items-center gap-2 rounded-full border border-zinc-900/10 px-3 py-1.5 text-sm text-zinc-600">
+                <button
+                  type="button"
+                  aria-expanded={spaceOpen}
+                  aria-controls="space-hint"
+                  onClick={() => setSpaceOpen((open) => !open)}
+                  className={cn("flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm text-zinc-600 transition-colors hover:border-zinc-900/30 hover:text-zinc-950", spaceOpen ? "border-zinc-900/30 text-zinc-950" : "border-zinc-900/10")}
+                >
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-zinc-400" />{copy.general}
-                </span>
-                <button type="submit" className="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-600 sm:px-5">
-                  {copy.startTask}<ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+                <button type="submit" disabled={starting} aria-busy={starting} className="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-600 disabled:cursor-wait disabled:opacity-80 sm:px-5">
+                  {starting ? <>{copy.starting}<Loader2 className="h-4 w-4 animate-spin" aria-hidden /></> : <>{copy.startTask}<ArrowRight className="h-4 w-4" aria-hidden /></>}
                 </button>
               </div>
+              {spaceOpen && (
+                <p id="space-hint" className="border-t border-zinc-900/10 px-4 py-3 text-sm text-zinc-600 sm:px-5">{copy.spaceHint}</p>
+              )}
             </form>
+            <p role="status" aria-live="polite" className={cn("w-full text-left text-sm text-brand-700 sm:text-center", emptyHint ? "mt-3" : "sr-only")}>
+              {emptyHint ? copy.emptyHint : ""}
+            </p>
 
             <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
               {copy.starters.map((starter, i) => (
@@ -217,13 +252,22 @@ export default function Home() {
                       <span className="block text-[13px] text-zinc-500">{ex.meta}</span>
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => fillTask(ex.task)}
-                    className="mt-auto flex min-h-10 items-center justify-center gap-2 rounded-md border border-zinc-900 bg-zinc-900 text-sm font-medium text-zinc-50 transition-colors hover:bg-zinc-800"
-                  >
-                    {copy.tryThis}<ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                  </button>
+                  <div className="mt-auto grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpenSample(copy.examples.indexOf(ex))}
+                      className="flex min-h-10 items-center justify-center gap-2 rounded-md border border-zinc-900/20 bg-white text-sm font-medium text-zinc-900 transition-colors hover:border-zinc-900/50"
+                    >
+                      <FileText className="h-3.5 w-3.5" aria-hidden />{copy.seeResult}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fillTask(ex.task)}
+                      className="flex min-h-10 items-center justify-center gap-2 rounded-md border border-zinc-900 bg-zinc-900 text-sm font-medium text-zinc-50 transition-colors hover:bg-zinc-800"
+                    >
+                      {copy.tryThis}<ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
@@ -253,14 +297,23 @@ export default function Home() {
             {PLANS.map((plan, i) => (
               <div key={plan} className={cn("p-6 md:p-7", i < PLANS.length - 1 && "border-b border-zinc-900/10 md:border-b-0 md:border-r")}>
                 <p className="font-semibold">{PLAN_LIMITS[plan].label}</p>
-                <p className="mt-1.5 text-sm text-zinc-600">
+                <p className={cn("mt-1 text-sm", plan === "free" ? "text-zinc-500" : "font-medium text-brand-700")}>
+                  {plan === "free" ? copy.freePrice : copy.soonPrice}
+                </p>
+                <p className="mt-2 text-sm text-zinc-600">
                   {copy.tasksPerMonth(PLAN_LIMITS[plan].monthlyMessages.toLocaleString(locale))}
                   <br />
                   {copy.workflows(PLAN_LIMITS[plan].activeWorkflows)}
                 </p>
+                {plan === "free" && (
+                  <Link href="/auth/signup" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-md bg-zinc-900 px-4 text-sm font-medium text-zinc-50 hover:bg-zinc-800">
+                    {copy.startFree}<ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                  </Link>
+                )}
               </div>
             ))}
           </div>
+          <p className="mx-auto mt-4 max-w-6xl text-sm text-zinc-500">{copy.messageNote}</p>
         </section>
 
         {/* Closing: the box again */}
@@ -282,8 +335,8 @@ export default function Home() {
                 placeholder={copy.closingPlaceholder}
                 className="min-h-11 min-w-0 flex-1 bg-transparent px-3 text-base text-zinc-50 outline-none placeholder:text-zinc-400 sm:px-0"
               />
-              <button type="submit" className="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-300 px-5 text-[15px] font-semibold text-zinc-950 transition-colors hover:bg-brand-200">
-                {copy.startTask}<ArrowRight className="h-4 w-4" aria-hidden />
+              <button type="submit" disabled={starting} aria-busy={starting} className="flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-300 px-5 text-[15px] font-semibold text-zinc-950 transition-colors hover:bg-brand-200 disabled:cursor-wait disabled:opacity-80">
+                {starting ? <>{copy.starting}<Loader2 className="h-4 w-4 animate-spin" aria-hidden /></> : <>{copy.startTask}<ArrowRight className="h-4 w-4" aria-hidden /></>}
               </button>
             </form>
           </div>
@@ -293,9 +346,29 @@ export default function Home() {
       <footer className="border-t border-zinc-900/10 px-4 py-7 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 text-sm text-zinc-500 sm:flex-row sm:justify-between">
           <p>{copy.footerTagline}</p>
-          <p>© 2026 Hada</p>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <Link href="/privacy" className="py-1 hover:text-zinc-950">{copy.privacy}</Link>
+            <Link href="/terms" className="py-1 hover:text-zinc-950">{copy.terms}</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="py-1 hover:text-zinc-950">{copy.contact}</a>
+            <span>© 2026 Hada</span>
+          </nav>
         </div>
       </footer>
+
+      <SampleDialog
+        sample={openSample === null ? null : LANDING_SAMPLES[locale][openSample] ?? null}
+        task={openSample === null ? "" : copy.examples[openSample]?.task ?? ""}
+        meta={openSample === null ? "" : copy.examples[openSample]?.meta ?? ""}
+        note={copy.sampleNote}
+        closeLabel={copy.close}
+        tryLabel={copy.tryThis}
+        onTry={() => {
+          const ex = openSample === null ? null : copy.examples[openSample];
+          setOpenSample(null);
+          if (ex) window.setTimeout(() => fillTask(ex.task), 0);
+        }}
+        onClose={() => setOpenSample(null)}
+      />
     </div>
   );
 }
