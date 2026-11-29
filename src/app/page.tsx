@@ -132,14 +132,16 @@ export default function Home() {
 
       <main>
         {/* Hero: the task box */}
-        <section className="px-4 pb-14 pt-8 sm:px-6 sm:pb-24 sm:pt-24">
-          <div className="mx-auto flex max-w-3xl flex-col sm:items-center sm:text-center">
-            <p className={cn("text-xs font-semibold uppercase text-brand-600", isCjk(locale) ? "tracking-[0.06em]" : "tracking-[0.16em]")}>{copy.eyebrow}</p>
-            <h1 className={cn("font-display mt-3 text-[clamp(1.875rem,8.6vw,2.75rem)] leading-[1.08] sm:mt-4 sm:text-7xl", display)}>{copy.heroTitle}</h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-600 sm:mt-5 sm:text-lg">{copy.heroLead}</p>
-            <p className="mt-2 max-w-xl text-[13px] text-zinc-500 sm:mt-3 sm:text-sm">{copy.audience}</p>
+        <section className="relative isolate overflow-hidden px-4 pb-14 pt-10 sm:px-6 sm:pb-24 sm:pt-24">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(194,65,12,0.11),transparent_70%)]" />
+          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+            <p className={cn("inline-flex items-center gap-2 rounded-full border border-brand-500/20 bg-white/70 px-3 py-1.5 text-[11px] font-semibold uppercase text-brand-700 sm:text-xs", isCjk(locale) ? "tracking-[0.04em]" : "tracking-[0.12em]")}>
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-500" />{copy.eyebrow}
+            </p>
+            <h1 className={cn("font-display mt-5 text-[clamp(1.875rem,8.6vw,2.75rem)] leading-[1.08] sm:mt-6 sm:text-7xl", display)}>{copy.heroTitle}</h1>
+            <p className="mt-4 max-w-[34ch] text-[15px] leading-6 text-zinc-600 [text-wrap:balance] sm:mt-5 sm:max-w-xl sm:text-lg sm:leading-relaxed">{copy.heroLead}</p>
 
-            <form onSubmit={submitHero} className="mt-6 w-full rounded-xl border border-zinc-900/20 bg-white text-left shadow-[0_1px_0_rgba(26,23,20,0.04),0_18px_40px_-18px_rgba(26,23,20,0.28)] focus-within:border-zinc-600 sm:mt-11">
+            <form onSubmit={submitHero} className="mt-8 w-full rounded-xl border border-zinc-900/20 bg-white text-left shadow-[0_1px_0_rgba(26,23,20,0.04),0_18px_40px_-18px_rgba(26,23,20,0.28)] focus-within:border-zinc-600 sm:mt-11">
               <div className="relative">
                 <label htmlFor="hero-task" className="sr-only">{copy.taskLabel}</label>
                 <textarea
@@ -162,17 +164,17 @@ export default function Home() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-between gap-3 px-3 pb-3 sm:pl-5">
+              <div className="flex items-center justify-between gap-3 px-3 pb-3 pt-1 sm:pl-5">
                 <button
                   type="button"
                   aria-expanded={spaceOpen}
                   aria-controls="space-hint"
                   onClick={() => setSpaceOpen((open) => !open)}
-                  className={cn("flex min-h-9 items-center gap-2 rounded-full border px-3 text-sm text-zinc-600 transition-colors hover:border-zinc-900/30 hover:text-zinc-950", spaceOpen ? "border-zinc-900/30 text-zinc-950" : "border-zinc-900/10")}
+                  className={cn("flex h-10 items-center gap-2 rounded-full border px-3.5 text-sm text-zinc-600 transition-colors hover:border-zinc-900/30 hover:text-zinc-950", spaceOpen ? "border-zinc-900/30 text-zinc-950" : "border-zinc-900/10")}
                 >
                   <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-zinc-400" />{copy.general}
                 </button>
-                <button type="submit" disabled={starting} aria-busy={starting} className="flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-600 disabled:cursor-wait disabled:opacity-80 sm:px-5">
+                <button type="submit" disabled={starting} aria-busy={starting} className="flex h-10 items-center gap-2 rounded-full bg-brand-500 px-4 shadow-[0_6px_16px_-8px_rgba(194,65,12,0.7)] sm:h-11 text-[15px] font-semibold text-white transition-colors hover:bg-brand-600 disabled:cursor-wait disabled:opacity-80 sm:px-5">
                   {starting ? <>{copy.starting}<Loader2 className="h-4 w-4 animate-spin" aria-hidden /></> : <>{copy.startTask}<ArrowRight className="h-4 w-4" aria-hidden /></>}
                 </button>
               </div>
@@ -180,11 +182,11 @@ export default function Home() {
                 <p id="space-hint" className="border-t border-zinc-900/10 px-4 py-3 text-sm text-zinc-600 sm:px-5">{copy.spaceHint}</p>
               )}
             </form>
-            <p role="status" aria-live="polite" className={cn("w-full text-left text-sm text-brand-700 sm:text-center", emptyHint ? "mt-3" : "sr-only")}>
+            <p role="status" aria-live="polite" className={cn("w-full text-center text-sm text-brand-700", emptyHint ? "mt-3" : "sr-only")}>
               {emptyHint ? copy.emptyHint : ""}
             </p>
 
-            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+            <div className="-mx-4 mt-5 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] sm:mx-0 sm:w-auto sm:[mask-image:none] sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
               {copy.starters.map((starter, i) => (
                 <button
                   key={starter.label}
@@ -201,7 +203,7 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <p className="mt-4 max-w-xl text-[13px] text-zinc-500 sm:mt-5 sm:text-sm">{copy.handoffNote}</p>
+            <p className="mt-6 max-w-[38ch] text-[13px] leading-5 text-zinc-500 [text-wrap:balance] sm:mt-5 sm:max-w-xl sm:text-sm">{copy.handoffNote}</p>
           </div>
         </section>
 

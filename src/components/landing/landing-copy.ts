@@ -38,7 +38,6 @@ export interface LandingCopy {
   workflows: (n: number) => string;
   closingTitle: string;
   closingPlaceholder: string;
-  audience: string;
   emptyHint: string;
   starting: string;
   /** Shown when the Space chip is clicked. */
@@ -61,7 +60,7 @@ const EN: LandingCopy = {
   pricingNav: "Pricing",
   login: "Log in",
   getStarted: "Get started",
-  eyebrow: "An assistant that does the work",
+  eyebrow: "For busy people and small teams",
   heroTitle: "What should Hada do?",
   heroLead: "Give it a task. Hada researches, writes and schedules, shows each step as it goes, and saves the result to your Docs.",
   taskLabel: "Your task",
@@ -101,7 +100,6 @@ const EN: LandingCopy = {
   workflows: (n) => (n === 1 ? "1 scheduled workflow" : `${n} scheduled workflows`),
   closingTitle: "Give it something to do.",
   closingPlaceholder: "Plan a 3-day trip to Kyoto in April and save it as a doc",
-  audience: "For busy people and small teams who'd rather hand off research, writing and inbox work.",
   emptyHint: "Type a task first, or pick one of the examples below.",
   starting: "Starting…",
   spaceHint: "New tasks start in General. Once you're in, add Spaces for your projects, each with its own instructions, memory and tools.",
@@ -123,7 +121,7 @@ const KO: LandingCopy = {
   pricingNav: "요금",
   login: "로그인",
   getStarted: "시작하기",
-  eyebrow: "일을 대신 해주는 어시스턴트",
+  eyebrow: "바쁜 개인과 작은 팀을 위해",
   heroTitle: "Hada에게 무엇을 맡길까요?",
   heroLead: "할 일을 알려주세요. Hada가 조사하고, 쓰고, 일정을 잡으며 모든 단계를 보여주고, 결과는 문서에 저장해요.",
   taskLabel: "할 일",
@@ -163,7 +161,6 @@ const KO: LandingCopy = {
   workflows: (n) => `예약 워크플로 ${n}개`,
   closingTitle: "할 일을 맡겨 보세요.",
   closingPlaceholder: "4월 교토 3일 여행 계획을 세워서 문서로 저장해 줘",
-  audience: "조사, 글쓰기, 메일 정리를 맡기고 싶은 바쁜 개인과 작은 팀을 위해 만들었어요.",
   emptyHint: "먼저 할 일을 입력하거나 아래 예시 중 하나를 고르세요.",
   starting: "시작하는 중…",
   spaceHint: "새 작업은 ‘일반’에서 시작해요. 로그인한 뒤 프로젝트별 스페이스를 만들면 각각의 지침, 기억, 도구로 일해요.",
@@ -185,7 +182,7 @@ const JA: LandingCopy = {
   pricingNav: "料金",
   login: "ログイン",
   getStarted: "はじめる",
-  eyebrow: "仕事を進めるアシスタント",
+  eyebrow: "忙しい個人と小さなチームのために",
   heroTitle: "Hada に何を頼みますか？",
   heroLead: "タスクを伝えるだけ。Hada が調べ、書き、予定を組み、各ステップを見せながら、結果を文書に保存します。",
   taskLabel: "タスク",
@@ -225,7 +222,6 @@ const JA: LandingCopy = {
   workflows: (n) => `定期ワークフロー ${n} 件`,
   closingTitle: "何か頼んでみましょう。",
   closingPlaceholder: "4月の京都3日間の旅行プランを作って文書に保存して",
-  audience: "リサーチ、執筆、メール対応を任せたい、忙しい個人と小さなチームのために。",
   emptyHint: "まずタスクを入力するか、下の例から選んでください。",
   starting: "開始しています…",
   spaceHint: "新しいタスクは「一般」で始まります。ログイン後、プロジェクトごとにスペースを作ると、それぞれの指示・記憶・ツールで動きます。",
@@ -247,7 +243,7 @@ const ZH: LandingCopy = {
   pricingNav: "价格",
   login: "登录",
   getStarted: "开始使用",
-  eyebrow: "真正替你做事的助手",
+  eyebrow: "为忙碌的个人和小团队打造",
   heroTitle: "想让 Hada 做什么？",
   heroLead: "交给它一个任务。Hada 会搜索、撰写和安排日程，每一步都清晰可见，结果保存到你的文档。",
   taskLabel: "你的任务",
@@ -287,7 +283,6 @@ const ZH: LandingCopy = {
   workflows: (n) => `${n} 个定时工作流`,
   closingTitle: "交给它一件事吧。",
   closingPlaceholder: "规划一次四月京都三日游，并保存为文档",
-  audience: "为忙碌的个人和小团队而做，把研究、写作和邮件处理交给它。",
   emptyHint: "先输入一个任务，或从下面的示例中选一个。",
   starting: "正在开始…",
   spaceHint: "新任务从“通用”开始。登录后可以为项目创建空间，每个空间有自己的指令、记忆和工具。",
