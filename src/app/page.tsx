@@ -132,14 +132,14 @@ export default function Home() {
 
       <main>
         {/* Hero: the task box */}
-        <section className="px-4 pb-20 pt-14 sm:px-6 sm:pb-24 sm:pt-24">
+        <section className="px-4 pb-14 pt-8 sm:px-6 sm:pb-24 sm:pt-24">
           <div className="mx-auto flex max-w-3xl flex-col sm:items-center sm:text-center">
             <p className={cn("text-xs font-semibold uppercase text-brand-600", isCjk(locale) ? "tracking-[0.06em]" : "tracking-[0.16em]")}>{copy.eyebrow}</p>
-            <h1 className={cn("font-display mt-4 text-[2.75rem] leading-[1.05] sm:text-7xl", display)}>{copy.heroTitle}</h1>
-            <p className="mt-5 max-w-xl text-base text-zinc-600 sm:text-lg">{copy.heroLead}</p>
-            <p className="mt-3 max-w-xl text-sm text-zinc-500">{copy.audience}</p>
+            <h1 className={cn("font-display mt-3 text-[clamp(1.875rem,8.6vw,2.75rem)] leading-[1.08] sm:mt-4 sm:text-7xl", display)}>{copy.heroTitle}</h1>
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-600 sm:mt-5 sm:text-lg">{copy.heroLead}</p>
+            <p className="mt-2 max-w-xl text-[13px] text-zinc-500 sm:mt-3 sm:text-sm">{copy.audience}</p>
 
-            <form onSubmit={submitHero} className="mt-9 w-full rounded-xl border border-zinc-900/20 bg-white text-left shadow-[0_1px_0_rgba(26,23,20,0.04),0_18px_40px_-18px_rgba(26,23,20,0.28)] focus-within:border-zinc-600 sm:mt-11">
+            <form onSubmit={submitHero} className="mt-6 w-full rounded-xl border border-zinc-900/20 bg-white text-left shadow-[0_1px_0_rgba(26,23,20,0.04),0_18px_40px_-18px_rgba(26,23,20,0.28)] focus-within:border-zinc-600 sm:mt-11">
               <div className="relative">
                 <label htmlFor="hero-task" className="sr-only">{copy.taskLabel}</label>
                 <textarea
@@ -151,18 +151,18 @@ export default function Home() {
                   onFocus={() => setFocused(true)}
                   onBlur={() => setFocused(false)}
                   maxLength={MAX_PENDING_TASK_LENGTH}
-                  rows={3}
+                  rows={2}
                   placeholder={typing ? "" : copy.starters[0].task}
-                  className="block min-h-24 w-full resize-none bg-transparent px-5 pb-2 pt-5 text-base leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 sm:px-6 sm:text-lg"
+                  className="block min-h-20 w-full resize-none bg-transparent px-4 pb-1 pt-4 text-base leading-relaxed text-zinc-950 outline-none placeholder:text-zinc-400 sm:min-h-[7.25rem] sm:px-6 sm:pb-2 sm:pt-5 sm:text-lg"
                 />
                 {typing && (
-                  <div aria-hidden className="pointer-events-none absolute inset-0 px-5 pb-2 pt-5 text-base leading-relaxed text-zinc-500 sm:px-6 sm:text-lg">
+                  <div aria-hidden className="pointer-events-none absolute inset-0 px-4 pb-1 pt-4 text-base leading-relaxed text-zinc-500 sm:px-6 sm:pb-2 sm:pt-5 sm:text-lg">
                     {typed.text}
                     <span className="ml-0.5 inline-block h-5 w-0.5 translate-y-1 animate-pulse bg-brand-500" />
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-between gap-3 px-3 pb-3 pl-4 sm:pl-5">
+              <div className="flex items-center justify-between gap-3 px-3 pb-3 sm:pl-5">
                 <button
                   type="button"
                   aria-expanded={spaceOpen}
@@ -184,7 +184,7 @@ export default function Home() {
               {emptyHint ? copy.emptyHint : ""}
             </p>
 
-            <div className="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
+            <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
               {copy.starters.map((starter, i) => (
                 <button
                   key={starter.label}
@@ -201,7 +201,7 @@ export default function Home() {
                 </button>
               ))}
             </div>
-            <p className="mt-5 max-w-xl text-sm text-zinc-500">{copy.handoffNote}</p>
+            <p className="mt-4 max-w-xl text-[13px] text-zinc-500 sm:mt-5 sm:text-sm">{copy.handoffNote}</p>
           </div>
         </section>
 
