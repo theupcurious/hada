@@ -1,6 +1,10 @@
 # Hada
 
-Hada is a multi-channel assistant app built around an in-app agent loop. It supports web chat, Telegram, scheduled runs, long-term memory, an internal topic-segmentation layer for long threads, a docs workspace, **Spaces** (specialized assistants per topic, each with its own conversation, identity, memory scope, and tool permissions), and a dashboard/settings control surface.
+Hada (하다, "to do") is an AI assistant that does the work and hands back a finished doc. You describe a task (research, a plan, a comparison, a weekly brief), and Hada searches, reads, and writes the result into your Docs, with its sources listed.
+
+Under the hood it is a multi-channel assistant app built around an in-app agent loop. It supports web chat, Telegram, scheduled runs, long-term memory, an internal topic-segmentation layer for long threads, a docs workspace, **Spaces** (specialized assistants per topic, each with its own conversation, identity, memory scope, and tool permissions), usage-metered plans with Stripe billing, and a dashboard/settings control surface.
+
+Live site: [heyhada.com](https://heyhada.com) · Contact: hello@heyhada.com
 
 ## Stack
 
@@ -9,10 +13,16 @@ Hada is a multi-channel assistant app built around an in-app agent loop. It supp
 - Local agent runtime in `src/lib/chat/agent-loop.ts`
 - Registry-based tools in `src/lib/chat/tools/`
 - Shared orchestration in `src/lib/chat/process-message.ts`
+- Tailwind CSS v4 with the "Paper & Ink" theme: warm `zinc-*` neutrals, vermilion `brand-*` accent, Fraunces display serif
+- Stripe (subscriptions) for paid plans
+- Deployed on Railway (`main` auto-deploys)
 
 ## Implemented Capabilities
 
-- Streaming chat over SSE (`/api/chat`)
+- Task-first landing page (`/`): type a task, press **Start task**, and it carries through sign-up into chat (`src/lib/pending-task.ts`). It also has openable sample results, plan cards, and Privacy (`/privacy`) and Terms (`/terms`) pages
+- Streaming chat over SSE (`/api/chat`) with a live work log of what the assistant is searching and reading
+- Source tracking per run (`src/lib/chat/sources.ts`): pages that couldn't be opened are shown under the reply with the reason, and Docs list each source with its site and date
+- Explicit date handling: a month or season without a year resolves to its next occurrence, and the reply says which year it assumed
 - Regeneration of assistant messages (via `/api/chat` + `regenerateAssistantMessageId`)
 - Background job queue for long requests (`background_jobs`, `background_job_events`)
 - Tool call traces, step/plan traces, and delegation traces in chat UI
@@ -22,7 +32,7 @@ Hada is a multi-channel assistant app built around an in-app agent loop. It supp
 - Long-term memory (`user_memories`) with semantic recall + text fallback
 - Documents workspace (`/docs`) with markdown editor, foldering, upload, share links, and an LLM-maintained personal wiki
 - Durable long-form outputs stored as segment artifacts (`segment_artifacts`)
-- Smart card rendering (`comparison`, `steps`, `checklist`)
+- Smart card rendering (`comparison` as pros/cons or a side-by-side table, `steps`, `checklist`)
 - Follow-up suggestions after web chat responses
 - Google integration (OAuth): Calendar (list/create/update/delete), Gmail (search/read/draft/send-with-approval), and Drive (read-only search/read)
 - Multimodal text ingest: upload PDF / Word / Excel / CSV / text files in chat (parsed to text server-side)
@@ -30,6 +40,8 @@ Hada is a multi-channel assistant app built around an in-app agent loop. It supp
 - Scheduled tasks (`once`, `recurring`) processed by `/api/cron`
 - Workflows (`/workflows`): templated, Space-scoped automations over `scheduled_tasks` — friendly schedules, a Space picker, per-workflow run history, and manual **Run now**; both triggers share one execution path with an atomic DB claim (`claim_workflow_execution`) so a workflow can't double-run
 - Space-scoped scheduling (proactivity): a workflow runs as its Space's assistant (its instructions, scoped memory, tools, conversation), delivered to Telegram labeled with the Space
+- Usage metering and plan quotas (`usage_events`, `src/lib/usage/`): every assistant run (message sent, regenerated answer, or workflow run) counts as one message, with a hidden token cap per plan. Checks run in `processMessage`, so web, Telegram, workflows, and background jobs are all covered. They fail closed, and admins are exempt
+- Stripe billing (`src/lib/billing/`): Checkout and the customer portal from Settings, with a signed webhook (`/api/webhooks/stripe`) that syncs the subscription to the user's plan
 - Dashboard APIs for activity, analytics, tasks, and memories
 - App locale support for `en`, `ko`, `ja`, and `zh`, with per-turn language override based on the latest user message
 
@@ -47,6 +59,20 @@ Current registered tools:
 - `list_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event`
 - `gmail_search`, `gmail_read`, `gmail_draft`, `gmail_send` (Google; `gmail_send` is high-risk → approval flow)
 - `drive_search`, `drive_read` (Google, read-only)
+
+## Plans
+
+Limits live in `PLAN_LIMITS` (`src/lib/usage/plans.ts`) and are placeholders until there is real usage data:
+
+| Plan | Messages / month | Active workflows |
+| --- | --- | --- |
+| Free | 100 | 1 |
+| Plus (`paid` tier) | 1,500 | 5 |
+| Pro | 5,000 | 20 |
+
+Prices are set in Stripe, not in code. The landing page shows Plus and Pro as "Coming soon". Upgrade buttons in Settings only appear when `STRIPE_SECRET_KEY` and both price ids are set.
+
+## Tool permissions
 
 A Space can restrict which of these an assistant may use via its `tool_allowlist` (`ToolRegistry.getAvailable`). Core tools (`save_memory`, `recall_memory`, `plan_task`, `delegate_task`, `render_card`) are always available and cannot be gated.
 
@@ -88,7 +114,8 @@ Optional:
 
 - `LLM_MODEL`, `LLM_BASE_URL`
 - `EMBEDDING_API_KEY`, `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`
-- `ADMIN_USER_EMAILS` or `ADMIN_EMAILS` (enables per-user provider/model settings UI)
+- `ADMIN_USER_EMAILS` or `ADMIN_EMAILS`: admins get the per-user provider/model settings and are exempt from plan quotas. Quotas fail closed, so set this or the operator can be locked out too
+- `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PLUS`, `STRIPE_PRICE_PRO`, `STRIPE_WEBHOOK_SECRET` (billing; use test-mode keys until you go live. The webhook refuses requests without its secret)
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (required if the bot is enabled — the webhook fails closed)
 - `INTEGRATION_ENCRYPTION_KEY` (required for Google — encrypts stored OAuth tokens; `openssl rand -base64 32`)
@@ -99,7 +126,7 @@ Optional:
 
 Fresh install:
 
-- Run [schema.sql](/Users/james/Projects/Coding/hada/supabase/schema.sql) once in Supabase SQL Editor.
+- Run [schema.sql](supabase/schema.sql) once in Supabase SQL Editor.
 
 Existing database upgrades:
 
@@ -129,6 +156,8 @@ Existing database upgrades:
 22. `022_scheduled_task_spaces.sql`
 23. `023_workflow_execution_claims.sql`
 24. `024_rate_limits_and_share_expiry.sql`
+25. `025_usage_events.sql` (required: quotas fail closed without it)
+26. `026_billing.sql`
 
 Important:
 
@@ -136,6 +165,7 @@ Important:
 - Existing databases should keep using incremental migrations.
 - `014_segment_artifacts.sql` depends on `012_conversation_segments.sql` and is not a standalone migration.
 - If you apply migrations manually in Supabase SQL editor, preserve the repo order above.
+- After adding a migration, regenerate `schema.sql` with `npm run db:schema`.
 
 ### 5. Run app
 
@@ -151,6 +181,7 @@ Open:
 - `http://localhost:3000/docs`
 - `http://localhost:3000/settings`
 - `http://localhost:3000/workflows`
+- `http://localhost:3000/activity`
 
 ## Verification
 
@@ -163,20 +194,28 @@ npm run build
 ## API Surfaces
 
 - `POST /api/chat` - SSE chat + background-job enqueue path
+- `POST /api/chat/confirm-action` - approve or reject a high-risk tool call (e.g. `gmail_send`)
+- `POST /api/attachments/extract` - parse an uploaded file to text
 - `GET /api/background-jobs/[id]` - poll queued job events/results
 - `POST /api/background-jobs/[id]/run` - run a queued job
 - `GET /api/conversations/messages` - paginated message history
+- `GET /api/conversations/segments` - topic segments for the current conversation
 - `DELETE /api/conversations` - clear current chat conversation + web run activity
 - `POST /api/messages/[id]/feedback` - thumbs up/down metadata
 - `GET|POST /api/documents`, `GET|PATCH|DELETE /api/documents/[id]`
 - `POST|DELETE /api/documents/[id]/share`
+- `GET /api/documents/by-title`
 - `GET /api/shared/documents/[shareId]`
+- `GET /api/search` - in-app search
 - `GET /api/tools` - tool manifests + integration connection status
 - `GET|POST /api/projects`, `GET|PATCH|DELETE /api/projects/[id]` - Spaces (list/create, and a Space with its documents + segments)
 - `GET /api/dashboard/activity`
 - `GET /api/dashboard/analytics`
 - `GET|POST /api/dashboard/memories`, `PATCH|DELETE /api/dashboard/memories/[id]`
-- `GET /api/dashboard/tasks`, `PATCH|DELETE /api/dashboard/tasks/[id]`, `POST /api/dashboard/tasks/[id]/run` (runs in the workflow’s Space with a database claim preventing overlapping execution)
+- `GET /api/dashboard/tasks`, `PATCH|DELETE /api/dashboard/tasks/[id]`, `GET /api/dashboard/tasks/[id]/runs`, `POST /api/dashboard/tasks/[id]/run` (runs in the workflow’s Space with a database claim preventing overlapping execution)
+- `GET /api/usage` - this month's usage against the plan
+- `POST /api/billing/checkout`, `POST /api/billing/portal` - Stripe Checkout and customer portal
+- `GET /api/auth/me`, `GET /api/auth/google/authorize`, `GET /api/auth/google/callback`
 - `GET|DELETE /api/integrations/google`
 - `GET|POST /api/integrations/telegram/link`
 - `GET /api/openrouter/models`
@@ -184,15 +223,16 @@ npm run build
 - `GET /api/health`
 - `POST|GET /api/cron`
 - `POST /api/webhooks/telegram`
+- `POST /api/webhooks/stripe` - subscription sync (signature-checked)
 
 ## Notes
 
 - Long requests are classified in `src/lib/chat/runtime-budgets.ts` and may be queued into `background_jobs`.
 - Ranked context retrieval is enabled by default and can be disabled with `HADA_ENABLE_RANKED_CONTEXT_RETRIEVAL=0`.
-- Hada uses one conversation per `(user, Space)` — a default General conversation plus one per Space; Telegram and cron always use General. Prompt assembly is no longer purely flat-recency based.
+- Hada uses one conversation per `(user, Space)` — a default General conversation plus one per Space; Telegram and cron use General unless a run is Space-scoped (a workflow tied to a Space). Prompt assembly is no longer purely flat-recency based.
 - Tool permissions are enforced by `DEFAULT_POLICY` in `src/lib/chat/tool-permissions.ts` (per-source via `policyForSource`). External tool output is wrapped as untrusted content; see `docs/SECURITY-REVIEW.md`.
 - Provider/model user overrides are only applied for admin emails (`ADMIN_USER_EMAILS` / `ADMIN_EMAILS`).
-- `render_card` currently supports only `comparison`, `steps`, and `checklist`.
+- `render_card` currently supports only `comparison` (pros/cons items, or `{aspect, values}` rows with `options` for a side-by-side table), `steps`, and `checklist`.
 - Schedule/table cards render in UI when card payloads exist in `messages.metadata.cards`; they are not automatically generated by `web_search` today.
 
 ## Docs
@@ -202,6 +242,7 @@ Reference:
 - `docs/ARCHITECTURE.md` — runtime, agent loop, Spaces, Workflows, UI surfaces
 - `docs/DATABASE.md` — schema, migration chain, RPCs, RLS
 - `docs/SETUP.md` — local setup and environment
+- `docs/SECURITY-REVIEW.md` — threat model, tool permissions, untrusted-output handling
 - `docs/PROMPT_GUIDE.md` — writing effective prompts for Hada's runtime
 - `docs/PRODUCT_DESIGN_AND_DEVELOPMENT_PROCESS.md` — product rationale and process
 
