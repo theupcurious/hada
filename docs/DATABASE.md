@@ -7,7 +7,7 @@ Hada uses Supabase Postgres (`public` schema) plus Supabase Auth (`auth.users`).
 - App data is stored in `public.*` tables.
 - Most app tables are protected with RLS.
 - User ownership is typically enforced with `auth.uid() = user_id` (or conversation ownership for messages).
-- Fresh installs can bootstrap the full schema from [schema.sql](/Users/james/Projects/Coding/hada/supabase/schema.sql).
+- Fresh installs can bootstrap the full schema from [schema.sql](../supabase/schema.sql).
 - Existing databases should continue applying `supabase/migrations/*.sql` incrementally.
 
 Current migration chain:

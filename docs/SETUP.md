@@ -74,7 +74,7 @@ From Supabase project settings/API:
 
 For a brand-new Supabase project, run:
 
-- [schema.sql](/Users/james/Projects/Coding/hada/supabase/schema.sql)
+- [schema.sql](../supabase/schema.sql)
 
 This file is generated from the migration chain and is the simplest way to bootstrap a new database.
 

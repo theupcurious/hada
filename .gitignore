@@ -55,3 +55,7 @@ supabase/.temp/
 
 # claude code (machine-local)
 .claude/settings.local.json
+
+# private notes (kept locally, not published)
+docs/PIVOT_OPTIONS.md
+docs/internal/

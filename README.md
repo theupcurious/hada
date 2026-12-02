@@ -1,251 +1,128 @@
-# Hada
+<div align="center">
 
-Hada (하다, "to do") is an AI assistant that does the work and hands back a finished doc. You describe a task (research, a plan, a comparison, a weekly brief), and Hada searches, reads, and writes the result into your Docs, with its sources listed.
+# Hada 하다
 
-Under the hood it is a multi-channel assistant app built around an in-app agent loop. It supports web chat, Telegram, scheduled runs, long-term memory, an internal topic-segmentation layer for long threads, a docs workspace, **Spaces** (specialized assistants per topic, each with its own conversation, identity, memory scope, and tool permissions), usage-metered plans with Stripe billing, and a dashboard/settings control surface.
+**An AI assistant that does the work and hands back a finished document.**
 
-Live site: [heyhada.com](https://heyhada.com) · Contact: hello@heyhada.com
+[![CI](https://github.com/theupcurious/hada/actions/workflows/ci.yml/badge.svg)](https://github.com/theupcurious/hada/actions/workflows/ci.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-## Stack
+[Live site](https://heyhada.com) · [Architecture](docs/ARCHITECTURE.md) · [Setup](docs/SETUP.md) · [Security review](docs/SECURITY-REVIEW.md)
 
-- Next.js 16 (App Router), React 19, TypeScript
-- Supabase Auth + Postgres + RLS
-- Local agent runtime in `src/lib/chat/agent-loop.ts`
-- Registry-based tools in `src/lib/chat/tools/`
-- Shared orchestration in `src/lib/chat/process-message.ts`
-- Tailwind CSS v4 with the "Paper & Ink" theme: warm `zinc-*` neutrals, vermilion `brand-*` accent, Fraunces display serif
-- Stripe (subscriptions) for paid plans
-- Deployed on Railway (`main` auto-deploys)
+</div>
 
-## Implemented Capabilities
+![Hada landing page](docs/images/landing.png)
 
-- Task-first landing page (`/`): type a task, press **Start task**, and it carries through sign-up into chat (`src/lib/pending-task.ts`). It also has openable sample results, plan cards, and Privacy (`/privacy`) and Terms (`/terms`) pages
-- Streaming chat over SSE (`/api/chat`) with a live work log of what the assistant is searching and reading
-- Source tracking per run (`src/lib/chat/sources.ts`): pages that couldn't be opened are shown under the reply with the reason, and Docs list each source with its site and date
-- Explicit date handling: a month or season without a year resolves to its next occurrence, and the reply says which year it assumed
-- Regeneration of assistant messages (via `/api/chat` + `regenerateAssistantMessageId`)
-- Background job queue for long requests (`background_jobs`, `background_job_events`)
-- Tool call traces, step/plan traces, and delegation traces in chat UI
-- Spaces (`projects`): a specialized assistant per topic — its own conversation, persona (emoji/color), instructions, starter suggestions, scoped memory, and a per-space tool allowlist
-- One conversation per `(user, Space)` — a default **General** space plus one thread per Space — each with internal topic segments (`conversation_segments`)
-- Ranked context retrieval across active-segment recency, segment summaries, long-term memories, and durable segment artifacts
-- Long-term memory (`user_memories`) with semantic recall + text fallback
-- Documents workspace (`/docs`) with markdown editor, foldering, upload, share links, and an LLM-maintained personal wiki
-- Durable long-form outputs stored as segment artifacts (`segment_artifacts`)
-- Smart card rendering (`comparison` as pros/cons or a side-by-side table, `steps`, `checklist`)
-- Follow-up suggestions after web chat responses
-- Google integration (OAuth): Calendar (list/create/update/delete), Gmail (search/read/draft/send-with-approval), and Drive (read-only search/read)
-- Multimodal text ingest: upload PDF / Word / Excel / CSV / text files in chat (parsed to text server-side)
-- Telegram account linking and webhook-based chat
-- Scheduled tasks (`once`, `recurring`) processed by `/api/cron`
-- Workflows (`/workflows`): templated, Space-scoped automations over `scheduled_tasks` — friendly schedules, a Space picker, per-workflow run history, and manual **Run now**; both triggers share one execution path with an atomic DB claim (`claim_workflow_execution`) so a workflow can't double-run
-- Space-scoped scheduling (proactivity): a workflow runs as its Space's assistant (its instructions, scoped memory, tools, conversation), delivered to Telegram labeled with the Space
-- Usage metering and plan quotas (`usage_events`, `src/lib/usage/`): every assistant run (message sent, regenerated answer, or workflow run) counts as one message, with a hidden token cap per plan. Checks run in `processMessage`, so web, Telegram, workflows, and background jobs are all covered. They fail closed, and admins are exempt
-- Stripe billing (`src/lib/billing/`): Checkout and the customer portal from Settings, with a signed webhook (`/api/webhooks/stripe`) that syncs the subscription to the user's plan
-- Dashboard APIs for activity, analytics, tasks, and memories
-- App locale support for `en`, `ko`, `ja`, and `zh`, with per-turn language override based on the latest user message
+Hada (하다, Korean for "to do") takes a task such as research, a plan, a comparison or a weekly brief. It searches the web, reads the pages, shows each step as it works, and writes the result into your Docs with its sources listed. You can use it from the web, from Telegram, or on a schedule.
 
-## Tooling
+It is a full-stack Next.js app with its own agent runtime. It does not use an agent framework such as LangChain, or any external agent runtime.
 
-Current registered tools:
+## Features
 
-- `save_memory`, `recall_memory`
-- `web_search`, `web_fetch`
-- `schedule_task`
-- `plan_task`, `delegate_task`
-- `render_card`
-- `list_documents`, `read_document`, `create_document`, `update_document`, `search_documents`, `delete_document`
-- `mcp_call`
-- `list_calendar_events`, `create_calendar_event`, `update_calendar_event`, `delete_calendar_event`
-- `gmail_search`, `gmail_read`, `gmail_draft`, `gmail_send` (Google; `gmail_send` is high-risk → approval flow)
-- `drive_search`, `drive_read` (Google, read-only)
+- **Task-first chat** that streams over SSE, with a live log of what the assistant is searching and reading, and the sources behind each answer
+- **Docs workspace**: a rich-text editor with folders, uploads and share links. Long answers are saved as documents
+- **Spaces**: assistants for specific topics, each with its own conversation, persona, instructions, scoped memory and tool allowlist
+- **Workflows**: scheduled automations that run as a Space's assistant and deliver to Telegram, with run history and a **Run now** button
+- **Long-term memory**: semantic recall over embeddings, with a text-search fallback
+- **Google integration**: Calendar, Gmail (sending needs human approval) and read-only Drive
+- **Telegram bot**: link an account with a deep link, then chat with live message edits
+- **Plans and billing**: usage metering, per-plan quotas and Stripe subscriptions
+- **Four languages** (English, Korean, Japanese, Chinese), with the reply language following the user's latest message
 
-## Plans
+## Architecture
 
-Limits live in `PLAN_LIMITS` (`src/lib/usage/plans.ts`) and are placeholders until there is real usage data:
+```mermaid
+flowchart LR
+    Web["Web chat<br/>(SSE)"] --> PM
+    TG["Telegram<br/>webhook"] --> PM
+    Cron["Cron /<br/>Run now"] --> PM
 
-| Plan | Messages / month | Active workflows |
-| --- | --- | --- |
-| Free | 100 | 1 |
-| Plus (`paid` tier) | 1,500 | 5 |
-| Pro | 5,000 | 20 |
+    PM["processMessage()<br/>quota · context · prompt"] --> AL["agentLoop()<br/>async generator"]
+    AL <--> LLM["Provider registry<br/>OpenRouter · Anthropic · OpenAI<br/>Gemini · DeepSeek · Groq · …"]
+    AL <--> Tools["Tool registry<br/>search · fetch · docs · memory<br/>calendar · gmail · drive · schedule"]
+    Tools --> Policy{"Permission policy<br/>allow · confirm · deny"}
 
-Prices are set in Stripe, not in code. The landing page shows Plus and Pro as "Coming soon". Upgrade buttons in Settings only appear when `STRIPE_SECRET_KEY` and both price ids are set.
+    PM <--> DB[("Supabase Postgres<br/>RLS on every table")]
+    Tools <--> DB
+```
 
-## Tool permissions
+Every channel goes through one pipeline. `processMessage()` checks quota, retrieves ranked context (recent turns, topic-segment summaries, long-term memories, saved artifacts) and builds a layered system prompt. It then drives `agentLoop()`, an async generator that streams tokens, runs tool calls against a policy, and filters leaked reasoning and tool-protocol text before anything reaches the user.
 
-A Space can restrict which of these an assistant may use via its `tool_allowlist` (`ToolRegistry.getAvailable`). Core tools (`save_memory`, `recall_memory`, `plan_task`, `delegate_task`, `render_card`) are always available and cannot be gated.
+There is more detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Quick Start
+## Engineering highlights
 
-### 1. Prerequisites
+- **Self-contained agent runtime.** The agent loop ([`agent-loop.ts`](src/lib/chat/agent-loop.ts)) handles tool execution, planning, delegation to sub-agents and output sanitisation. It works with nine LLM providers through one registry ([`providers.ts`](src/lib/chat/providers.ts)).
+- **Long conversations stay coherent.** Threads are split into topic segments, each with a summary and its own durable artifacts. Context is retrieved by rank, not by plain recency.
+- **Safe by default with untrusted content.** Any URL the model picks goes through an SSRF guard ([`safe-url.ts`](src/lib/net/safe-url.ts)) that resolves DNS and re-checks every redirect. Output from external tools is wrapped as untrusted, and side-effecting tools such as sending email need explicit approval.
+- **Secrets fail closed.** The cron, Telegram and Stripe endpoints refuse requests when their secret is missing. OAuth tokens are encrypted at rest ([`secrets.ts`](src/lib/crypto/secrets.ts)), rate limits run as an atomic Postgres function, and plan quotas are checked before every run.
+- **One way to run a workflow.** Scheduled runs and manual **Run now** share a single execution path, guarded by an atomic database claim, so a workflow can't run twice at once.
+- **Documented threat model.** [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) lists each finding from a whole-app review and how it was fixed.
+- **Tested.** Vitest covers the agent loop, tools, context retrieval, permissions, billing and API routes. CI runs lint, a typecheck, the tests and a production build on every pull request and every push to `main`.
 
-- Node.js `>=20.9.0`
-- npm
-- Supabase project
-- At least one LLM API key
+## Tech stack
 
-### 2. Install
+| Layer | Choice |
+| --- | --- |
+| App | Next.js 16 (App Router), React 19, TypeScript (strict) |
+| UI | Tailwind CSS v4, shadcn/ui, Tiptap, Framer Motion |
+| Data and auth | Supabase (Postgres, Auth, row-level security, pgvector) |
+| AI | In-house agent loop with a multi-provider LLM registry |
+| Integrations | Google OAuth (Calendar, Gmail, Drive), Telegram Bot API, Stripe |
+| Hosting | Railway |
+
+## Getting started
 
 ```bash
+git clone https://github.com/theupcurious/hada.git
+cd hada
 npm install
-```
-
-### 3. Configure env
-
-```bash
-cp .env.local.example .env.local
-```
-
-Required:
-
-- `NEXT_PUBLIC_APP_URL`
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `LLM_PROVIDER`
-- `LLM_API_KEY` (or provider-specific `<PROVIDER>_API_KEY`)
-
-Supported providers in code:
-
-- `openrouter`, `minimax`, `openai`, `anthropic`, `gemini`, `kimi`, `deepseek`, `groq`, `mimo`
-
-Optional:
-
-- `LLM_MODEL`, `LLM_BASE_URL`
-- `EMBEDDING_API_KEY`, `EMBEDDING_BASE_URL`, `EMBEDDING_MODEL`
-- `ADMIN_USER_EMAILS` or `ADMIN_EMAILS`: admins get the per-user provider/model settings and are exempt from plan quotas. Quotas fail closed, so set this or the operator can be locked out too
-- `STRIPE_SECRET_KEY`, `STRIPE_PRICE_PLUS`, `STRIPE_PRICE_PRO`, `STRIPE_WEBHOOK_SECRET` (billing; use test-mode keys until you go live. The webhook refuses requests without its secret)
-- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
-- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` (required if the bot is enabled — the webhook fails closed)
-- `INTEGRATION_ENCRYPTION_KEY` (required for Google — encrypts stored OAuth tokens; `openssl rand -base64 32`)
-- `SEARCH_PROVIDER`, `SEARCH_API_KEY`, `TAVILY_API_KEY`, `BRAVE_API_KEY`, `SERPAPI_API_KEY`
-- `CRON_SECRET` (required — `/api/cron` fails closed)
-
-### 4. Run migrations
-
-Fresh install:
-
-- Run [schema.sql](supabase/schema.sql) once in Supabase SQL Editor.
-
-Existing database upgrades:
-
-- Apply all files in `supabase/migrations` in filename order. Current chain:
-
-1. `001_initial_schema.sql`
-2. `002_add_user_permissions.sql`
-3. `004_agent_and_telegram.sql`
-4. `005_agent_runs.sql`
-5. `006_background_jobs.sql`
-6. `007_memory_embeddings.sql`
-7. `008_messages_update_policy.sql`
-8. `009_default_openrouter_provider.sql`
-9. `010_documents.sql`
-10. `011_agent_runs_delete_policy.sql`
-11. `011_document_shares.sql`
-12. `012_conversation_segments.sql`
-13. `013_memory_classes.sql`
-14. `014_segment_artifacts.sql`
-15. `015_conversation_segments_rls.sql`
-16. `016_projects.sql`
-17. `017_project_conversations.sql`
-18. `018_space_instructions_and_scoped_memory.sql`
-19. `019_space_persona.sql`
-20. `020_space_suggestions.sql`
-21. `021_space_tool_allowlist.sql`
-22. `022_scheduled_task_spaces.sql`
-23. `023_workflow_execution_claims.sql`
-24. `024_rate_limits_and_share_expiry.sql`
-25. `025_usage_events.sql` (required: quotas fail closed without it)
-26. `026_billing.sql`
-
-Important:
-
-- `supabase/schema.sql` is for brand-new databases only.
-- Existing databases should keep using incremental migrations.
-- `014_segment_artifacts.sql` depends on `012_conversation_segments.sql` and is not a standalone migration.
-- If you apply migrations manually in Supabase SQL editor, preserve the repo order above.
-- After adding a migration, regenerate `schema.sql` with `npm run db:schema`.
-
-### 5. Run app
-
-```bash
+cp .env.local.example .env.local   # add Supabase and LLM keys
 npm run dev
 ```
 
-Open:
+You need Node 20.9 or later, a Supabase project and at least one LLM API key. For a new database, run [`supabase/schema.sql`](supabase/schema.sql) once in the Supabase SQL editor. [docs/SETUP.md](docs/SETUP.md) covers every environment variable, the migration chain and the optional integrations.
 
-- `http://localhost:3000/`
-- `http://localhost:3000/chat`
-- `http://localhost:3000/projects`
-- `http://localhost:3000/docs`
-- `http://localhost:3000/settings`
-- `http://localhost:3000/workflows`
-- `http://localhost:3000/activity`
+## Project layout
 
-## Verification
-
-```bash
-npm run lint
-npm run test
-npm run build
+```
+src/
+  app/                 routes: chat, docs, projects (Spaces), workflows, activity, settings
+    api/               REST + SSE endpoints (see docs/API.md)
+  lib/
+    chat/              agent loop, providers, prompt assembly, context, tools/
+    workflows/         workflow templates and the shared executor
+    usage/, billing/   metering, plan quotas, Stripe
+    net/, crypto/      SSRF guard, secret encryption
+    supabase/, db/     clients and persistence
+  components/          app shell and UI components
+supabase/
+  migrations/          incremental SQL migrations
+  schema.sql           full schema for new databases
+docs/                  architecture, database, API, setup, security, prompting
 ```
 
-## API Surfaces
+## Scripts
 
-- `POST /api/chat` - SSE chat + background-job enqueue path
-- `POST /api/chat/confirm-action` - approve or reject a high-risk tool call (e.g. `gmail_send`)
-- `POST /api/attachments/extract` - parse an uploaded file to text
-- `GET /api/background-jobs/[id]` - poll queued job events/results
-- `POST /api/background-jobs/[id]/run` - run a queued job
-- `GET /api/conversations/messages` - paginated message history
-- `GET /api/conversations/segments` - topic segments for the current conversation
-- `DELETE /api/conversations` - clear current chat conversation + web run activity
-- `POST /api/messages/[id]/feedback` - thumbs up/down metadata
-- `GET|POST /api/documents`, `GET|PATCH|DELETE /api/documents/[id]`
-- `POST|DELETE /api/documents/[id]/share`
-- `GET /api/documents/by-title`
-- `GET /api/shared/documents/[shareId]`
-- `GET /api/search` - in-app search
-- `GET /api/tools` - tool manifests + integration connection status
-- `GET|POST /api/projects`, `GET|PATCH|DELETE /api/projects/[id]` - Spaces (list/create, and a Space with its documents + segments)
-- `GET /api/dashboard/activity`
-- `GET /api/dashboard/analytics`
-- `GET|POST /api/dashboard/memories`, `PATCH|DELETE /api/dashboard/memories/[id]`
-- `GET /api/dashboard/tasks`, `PATCH|DELETE /api/dashboard/tasks/[id]`, `GET /api/dashboard/tasks/[id]/runs`, `POST /api/dashboard/tasks/[id]/run` (runs in the workflow’s Space with a database claim preventing overlapping execution)
-- `GET /api/usage` - this month's usage against the plan
-- `POST /api/billing/checkout`, `POST /api/billing/portal` - Stripe Checkout and customer portal
-- `GET /api/auth/me`, `GET /api/auth/google/authorize`, `GET /api/auth/google/callback`
-- `GET|DELETE /api/integrations/google`
-- `GET|POST /api/integrations/telegram/link`
-- `GET /api/openrouter/models`
-- `GET /api/debug/context` - admin-only context/memory/segment inspection
-- `GET /api/health`
-- `POST|GET /api/cron`
-- `POST /api/webhooks/telegram`
-- `POST /api/webhooks/stripe` - subscription sync (signature-checked)
+```bash
+npm run dev        # start the dev server
+npm run lint       # ESLint
+npm run test       # Vitest
+npm run build      # production build
+npm run db:schema  # regenerate supabase/schema.sql from migrations
+```
 
-## Notes
+## Documentation
 
-- Long requests are classified in `src/lib/chat/runtime-budgets.ts` and may be queued into `background_jobs`.
-- Ranked context retrieval is enabled by default and can be disabled with `HADA_ENABLE_RANKED_CONTEXT_RETRIEVAL=0`.
-- Hada uses one conversation per `(user, Space)` — a default General conversation plus one per Space; Telegram and cron use General unless a run is Space-scoped (a workflow tied to a Space). Prompt assembly is no longer purely flat-recency based.
-- Tool permissions are enforced by `DEFAULT_POLICY` in `src/lib/chat/tool-permissions.ts` (per-source via `policyForSource`). External tool output is wrapped as untrusted content; see `docs/SECURITY-REVIEW.md`.
-- Provider/model user overrides are only applied for admin emails (`ADMIN_USER_EMAILS` / `ADMIN_EMAILS`).
-- `render_card` currently supports only `comparison` (pros/cons items, or `{aspect, values}` rows with `options` for a side-by-side table), `steps`, and `checklist`.
-- Schedule/table cards render in UI when card payloads exist in `messages.metadata.cards`; they are not automatically generated by `web_search` today.
+- [Architecture](docs/ARCHITECTURE.md): runtime layers, request flows, Spaces, Workflows, UI
+- [Database](docs/DATABASE.md): tables, RPCs, RLS and the migration chain
+- [API reference](docs/API.md): every route
+- [Setup](docs/SETUP.md): environment, Supabase and integrations
+- [Security review](docs/SECURITY-REVIEW.md): threat model and fixes
+- [Prompt guide](docs/PROMPT_GUIDE.md): writing prompts for Hada's runtime
 
-## Docs
+## License
 
-Reference:
-
-- `docs/ARCHITECTURE.md` — runtime, agent loop, Spaces, Workflows, UI surfaces
-- `docs/DATABASE.md` — schema, migration chain, RPCs, RLS
-- `docs/SETUP.md` — local setup and environment
-- `docs/SECURITY-REVIEW.md` — threat model, tool permissions, untrusted-output handling
-- `docs/PROMPT_GUIDE.md` — writing effective prompts for Hada's runtime
-- `docs/PRODUCT_DESIGN_AND_DEVELOPMENT_PROCESS.md` — product rationale and process
-
-Audit / point-in-time (not living reference):
-
-- `docs/APP-IMPROVEMENT-CHECKLIST.md` and `docs/APP-IMPROVEMENTS-{1-3,4-7,8-10}.md` — the Sept 2026 improvement pass. Their evidence links point at `ux-audit-output/`, which is not committed, so those links only resolve in the working tree where the audit ran.
+[MIT](LICENSE)
