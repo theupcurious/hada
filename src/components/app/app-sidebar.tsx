@@ -2,18 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, FileText, FolderKanban, MessageSquare, Plus, Settings, Workflow, type LucideIcon } from "lucide-react";
+import { Activity, FileText, FolderKanban, MessageSquare, Plus, Search, Settings, Workflow, type LucideIcon } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { Space } from "@/components/chat/space-switcher";
 import type { AppLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const COPY: Record<AppLocale, { nav: string[]; spaces: string; general: string; newSpace: string; settings: string; usage: string; navLabel: string }> = {
-  en: { nav: ["Chat", "Spaces", "Docs", "Workflows", "Activity"], spaces: "Spaces", general: "General", newSpace: "New space", settings: "Settings", usage: "Usage", navLabel: "Main navigation" },
-  ko: { nav: ["채팅", "스페이스", "문서", "워크플로우", "활동"], spaces: "스페이스", general: "일반", newSpace: "새 스페이스", settings: "설정", usage: "사용량", navLabel: "주 메뉴" },
-  ja: { nav: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ"], spaces: "スペース", general: "一般", newSpace: "新しいスペース", settings: "設定", usage: "使用量", navLabel: "メインナビゲーション" },
-  zh: { nav: ["聊天", "空间", "文档", "工作流", "活动"], spaces: "空间", general: "通用", newSpace: "新建空间", settings: "设置", usage: "用量", navLabel: "主导航" },
+const COPY: Record<AppLocale, { nav: string[]; spaces: string; general: string; newSpace: string; settings: string; usage: string; navLabel: string; search: string }> = {
+  en: { nav: ["Chat", "Spaces", "Docs", "Workflows", "Activity"], spaces: "Spaces", general: "General", newSpace: "New space", settings: "Settings", usage: "Usage", navLabel: "Main navigation", search: "Search or jump to…" },
+  ko: { nav: ["채팅", "스페이스", "문서", "워크플로우", "활동"], spaces: "스페이스", general: "일반", newSpace: "새 스페이스", settings: "설정", usage: "사용량", navLabel: "주 메뉴", search: "검색 또는 이동…" },
+  ja: { nav: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ"], spaces: "スペース", general: "一般", newSpace: "新しいスペース", settings: "設定", usage: "使用量", navLabel: "メインナビゲーション", search: "検索・移動…" },
+  zh: { nav: ["聊天", "空间", "文档", "工作流", "活动"], spaces: "空间", general: "通用", newSpace: "新建空间", settings: "设置", usage: "用量", navLabel: "主导航", search: "搜索或跳转…" },
 };
+
+/** Window event that opens the ⌘K palette (the chat page's, or the app-wide one elsewhere). */
+export const OPEN_COMMAND_EVENT = "hada:open-command";
 
 const NAV: Array<{ path: string; icon: LucideIcon }> = [
   { path: "/chat", icon: MessageSquare },
@@ -46,6 +49,8 @@ export function SpaceGlyph({ space }: { space: Space | null }) {
 interface UsageSummary {
   label: string;
   fraction: number | null;
+  /** "612 / 1,500", or null for exempt accounts. */
+  count: string | null;
 }
 
 export interface AppSidebarProps {
@@ -85,9 +90,11 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
         if (cancelled || !data?.limits?.label) return;
         const used = typeof data.usage?.runs === "number" ? data.usage.runs : null;
         const limit = data.limits.monthlyMessages;
+        const metered = !data.exempt && used !== null && Boolean(limit);
         setUsage({
           label: data.limits.label,
-          fraction: data.exempt || used === null || !limit ? null : Math.min(1, used / limit),
+          fraction: metered ? Math.min(1, used / limit) : null,
+          count: metered ? `${used.toLocaleString()} / ${Number(limit).toLocaleString()}` : null,
         });
       })
       .catch(() => {});
@@ -100,7 +107,7 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
     cn(
       "flex min-h-9 w-full items-center gap-3 rounded-md px-2.5 text-left text-sm transition-colors",
       active
-        ? "bg-zinc-900/[0.06] font-semibold text-zinc-950 dark:bg-white/[0.07] dark:text-zinc-50"
+        ? "bg-white font-semibold text-zinc-950 shadow-[0_0_0_1px] shadow-zinc-200 dark:bg-zinc-900 dark:text-zinc-50 dark:shadow-zinc-800"
         : "text-zinc-600 hover:bg-zinc-900/[0.04] hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-white/[0.04] dark:hover:text-zinc-100",
     );
 
@@ -132,6 +139,13 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
         <span aria-hidden className="text-xs text-zinc-500 dark:text-zinc-400">하다</span>
       </Link>
 
+      <button type="button" onClick={() => { window.dispatchEvent(new Event(OPEN_COMMAND_EVENT)); onNavigate?.(); }}
+        className="-mt-2 flex h-9 items-center gap-2 rounded-md border border-zinc-200 bg-white px-2.5 text-left text-[13px] text-zinc-500 transition-colors hover:border-zinc-300 hover:text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-700 dark:hover:text-zinc-200">
+        <Search className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="flex-1 truncate">{copy.search}</span>
+        <kbd className="rounded border border-zinc-200 px-1.5 font-sans text-[11px] text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">⌘K</kbd>
+      </button>
+
       <nav aria-label={copy.navLabel} className="flex flex-col gap-0.5">
         {NAV.map(({ path, icon: Icon }, i) => {
           const active = isActive(path);
@@ -146,7 +160,7 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
 
       <section aria-label={copy.spaces} className="flex flex-col gap-0.5">
         <div className="flex items-center justify-between px-2.5 pb-1">
-          <span className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-zinc-500 dark:text-zinc-400">{copy.spaces}</span>
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{copy.spaces}</span>
           <Link href="/projects?new=1" onClick={onNavigate} aria-label={copy.newSpace}
             className="-mr-1 flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-900/[0.05] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100">
             <Plus className="h-4 w-4" aria-hidden />
@@ -160,11 +174,11 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
         {usage && (
           <Link href="/settings?tab=account" onClick={onNavigate} className="flex flex-col gap-2 rounded-md px-2.5 py-1 hover:bg-zinc-900/[0.04] dark:hover:bg-white/[0.04]">
             <span className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
-              <span>{usage.label}</span><span>{copy.usage}</span>
+              <span>{usage.label}</span><span className="tabular-nums">{usage.count ?? copy.usage}</span>
             </span>
             {usage.fraction !== null && (
-              <span className="h-[3px] w-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
-                <span className="block h-full bg-zinc-900 dark:bg-zinc-200" style={{ width: `${Math.round(usage.fraction * 100)}%` }} />
+              <span className="h-1 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800" aria-hidden>
+                <span className="block h-full rounded-full bg-zinc-700 dark:bg-zinc-300" style={{ width: `${Math.round(usage.fraction * 100)}%` }} />
               </span>
             )}
           </Link>

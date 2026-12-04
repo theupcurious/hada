@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AppHeader } from "@/components/app/app-header";
-vi.mock("next/navigation", () => ({ usePathname: () => "/docs", useSearchParams: () => new URLSearchParams("project=writing") }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/docs", useSearchParams: () => new URLSearchParams("project=writing"), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/lib/hooks/use-resolved-locale", () => ({ useResolvedLocale: () => "en" }));
 vi.mock("@/components/theme/theme-toggle", () => ({ ThemeToggle: () => null }));
 
@@ -25,5 +25,13 @@ describe("shared navigation", () => {
     expect(screen.getAllByRole("navigation", { name: "Main navigation" })).toHaveLength(2);
     fireEvent.keyDown(document, { key: "Escape" });
     expect(menu).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("opens the page palette from the sidebar search button", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ projects: [] }), { status: 200 })));
+    render(<AppHeader />);
+    fireEvent.click(screen.getAllByRole("button", { name: /Search or jump to/ })[0]);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(within(screen.getByRole("dialog")).getByText("Workflows")).toBeInTheDocument();
   });
 });

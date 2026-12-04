@@ -82,7 +82,7 @@ export function CommandPalette({ onClose, placeholder, items }: CommandPalettePr
   useEffect(() => {
     listRef.current
       ?.querySelector<HTMLElement>(`[data-idx="${activeIdx}"]`)
-      ?.scrollIntoView({ block: "nearest" });
+      ?.scrollIntoView?.({ block: "nearest" });
   }, [activeIdx]);
 
   const run = (idx: number) => {

@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { AppSidebar, SpaceGlyph } from "@/components/app/app-sidebar";
+import { AppCommand } from "@/components/app/app-command";
 import type { Space } from "@/components/chat/space-switcher";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
@@ -83,6 +84,7 @@ function HeaderContent({ children, space, spaceControl, spaces, onSelectSpace }:
 
   return (
     <>
+      {pathname !== "/chat" && <AppCommand locale={locale} />}
       <aside data-app-sidebar className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 md:block">
         <AppSidebar {...sidebarProps} />
       </aside>

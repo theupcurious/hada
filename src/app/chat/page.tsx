@@ -21,6 +21,7 @@ import { FirstRunSetup, type FirstRunSetupValues } from "@/components/chat/first
 import { WelcomeHome, type WelcomeSpaceIdentity } from "@/components/chat/welcome-home";
 import { WelcomeSpacesStrip } from "@/components/chat/welcome-spaces-strip";
 import { CommandPalette, type CommandItem } from "@/components/chat/command-palette";
+import { OPEN_COMMAND_EVENT } from "@/components/app/app-sidebar";
 import type { WelcomeStarterAction } from "@/components/chat/welcome-starter-actions";
 import type { WelcomeRecentDocItem } from "@/components/chat/welcome-recent-docs";
 import { ThreadStarters } from "@/components/chat/thread-starters";
@@ -2183,8 +2184,13 @@ function ChatPageContent() {
         setCommandOpen((v) => !v);
       }
     };
+    const onOpen = () => setCommandOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(OPEN_COMMAND_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(OPEN_COMMAND_EVENT, onOpen);
+    };
   }, []);
 
   const sendMessage = async (overrideMessage?: string) => {
