@@ -37,6 +37,7 @@ import { cn } from "@/lib/utils";
 import { useDocumentDraft } from "@/lib/docs/use-document-draft";
 import { AppHeader } from "@/components/app/app-header";
 import { EditorErrorBoundary } from "@/components/docs/editor-error-boundary";
+import { DocsTable } from "@/components/docs/docs-table";
 import type { Document } from "@/lib/types/database";
 
 type DocListItem = Pick<Document, "id" | "title" | "folder" | "updated_at"> & {
@@ -198,7 +199,6 @@ function DashboardPageContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchParams = useSearchParams();
 
-  const LAST_DOC_KEY = "hada:docs:last-opened";
 
 
   const loadDocs = useCallback(async () => {
@@ -225,11 +225,8 @@ function DashboardPageContent() {
       const list = await loadDocs();
       if (!active) return;
       
-      // Handle deep-linking via ?id= query param, otherwise restore the last
-      // opened document so re-entering Docs lands where you left off.
-      const initialId =
-        searchParams.get("id") ||
-        (typeof window !== "undefined" ? window.localStorage.getItem(LAST_DOC_KEY) : null);
+      // Deep-link via ?id=; otherwise Docs opens on the table of all docs.
+      const initialId = searchParams.get("id");
       if (initialId) {
         const found = list.find(d => d.id === initialId);
         if (found) {
@@ -269,9 +266,16 @@ function DashboardPageContent() {
     if (saveBeforeNavigate.current && !await saveBeforeNavigate.current()) return;
     setActiveDocId(id);
     setSidebarOpen(false);
-    try { window.localStorage.setItem(LAST_DOC_KEY, id); } catch { /* storage unavailable */ }
     await loadFullDoc(id);
   }, [loadFullDoc]);
+
+  const showAllDocs = useCallback(async () => {
+    if (saveBeforeNavigate.current && !await saveBeforeNavigate.current()) return;
+    setActiveDocId(null);
+    setActiveDoc(null);
+    setShowGraph(false);
+    setSidebarOpen(false);
+  }, []);
 
   const createDoc = useCallback(async (folder?: string | null) => {
     if (saveBeforeNavigate.current && !await saveBeforeNavigate.current()) return;
@@ -439,7 +443,10 @@ function DashboardPageContent() {
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-xs font-medium uppercase tracking-[0.15em] text-zinc-400">Docs</span>
+        <button type="button" onClick={() => void showAllDocs()} aria-current={!activeDoc && !showGraph ? "page" : undefined}
+          className="rounded px-1 py-0.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 aria-[current=page]:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 dark:aria-[current=page]:text-zinc-100">
+          All docs
+        </button>
         <div className="flex items-center gap-0.5">
           <button aria-label="New document" onClick={() => void createDoc(null)} className="rounded p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200" title="New document">
             <Plus className="h-3.5 w-3.5" />
@@ -679,7 +686,7 @@ function DashboardPageContent() {
             />
             </EditorErrorBoundary>
           ) : (
-            <EmptyPane
+            <DocsTable
               docs={docs}
               onCreate={() => void createDoc(null)}
               onSelect={(id) => void selectDoc(id)}
@@ -1539,84 +1546,6 @@ function DocItem({
       >
         <Trash2 className="h-3 w-3 text-zinc-400 hover:text-red-500 dark:hover:text-red-400" />
       </button>
-    </div>
-  );
-}
-
-function EmptyPane({
-  docs,
-  onCreate,
-  onSelect,
-  onBrowse,
-}: {
-  docs: DocListItem[];
-  onCreate: () => void;
-  onSelect: (id: string) => void;
-  onBrowse: () => void;
-}) {
-  // Docs arrive newest-first from the API; surface the most recent so existing
-  // work is visible on entry instead of an empty "select a document" screen.
-  const recent = docs.slice(0, 8);
-
-  if (recent.length === 0) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-700">
-          <FileText className="h-6 w-6 text-zinc-400" />
-        </div>
-        <div>
-          <p className="font-medium text-zinc-700 dark:text-zinc-300">Select a document</p>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">or create a new one to get started</p>
-        </div>
-        <Button size="sm" onClick={onCreate} className="mt-1 gap-1.5">
-          <Plus className="h-3.5 w-3.5" />New document
-        </Button>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-5 py-8">
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl text-zinc-900 dark:text-zinc-50">Your documents</h1>
-          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
-            Pick up where you left off, or start something new.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" className="md:hidden" onClick={onBrowse} aria-label="Browse all documents">
-            <FileText className="mr-1.5 h-3.5 w-3.5" />Browse
-          </Button>
-          <Button size="sm" onClick={onCreate} className="gap-1.5">
-            <Plus className="h-3.5 w-3.5" />New
-          </Button>
-        </div>
-      </div>
-      <p className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-zinc-400">Recent</p>
-      <ul className="space-y-1.5">
-        {recent.map((doc) => (
-          <li key={doc.id}>
-            <button
-              onClick={() => onSelect(doc.id)}
-              className="flex w-full items-start gap-3 rounded-xl border border-zinc-200 bg-white/70 px-3.5 py-2.5 text-left transition-colors hover:border-brand-500/40 dark:border-zinc-800 dark:bg-zinc-950/50"
-            >
-              <FileText className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{doc.title}</span>
-                  {doc.folder ? (
-                    <span className="shrink-0 text-[10px] text-zinc-400">{doc.folder === "wiki" ? "Wiki" : doc.folder}</span>
-                  ) : null}
-                </span>
-                {doc.preview ? (
-                  <span className="mt-0.5 line-clamp-1 block text-xs text-zinc-500 dark:text-zinc-400">{doc.preview}</span>
-                ) : null}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
