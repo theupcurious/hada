@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, FileText, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { decodeIdentifierEntities } from "@/lib/docs/decode-entities";
 import { cn } from "@/lib/utils";
 
 export interface DocsTableItem {
@@ -21,7 +22,14 @@ const PAGE_SIZE = 25;
 
 function folderLabel(folder: string | null): string {
   if (!folder) return "—";
-  return folder === "wiki" ? "Wiki" : folder;
+  return folder === "wiki" ? "Wiki" : decodeIdentifierEntities(folder);
+}
+
+/** Body text without leading markdown markers, or the title the body opens with. */
+function previewText(preview: string | undefined, title: string): string {
+  let text = (preview ?? "").replace(/^[#>*\-\s]+/, "").trim();
+  if (text.toLowerCase().startsWith(title.toLowerCase())) text = text.slice(title.length).replace(/^[\s—:|-]+/, "");
+  return text;
 }
 
 /** Today → time, this year → "4 Dec", older → "4 Dec 2025". */
@@ -134,7 +142,13 @@ export function DocsTable({
             </div>
 
             <div className="overflow-x-auto rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-              <table className="w-full min-w-[640px] border-collapse text-[13.5px]">
+              <table className="w-full min-w-[600px] table-fixed border-collapse text-[13.5px]">
+                <colgroup>
+                  <col />
+                  <col className="w-[22%]" />
+                  <col className="w-28" />
+                  <col className="w-28" />
+                </colgroup>
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50 text-left text-xs text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950/40 dark:text-zinc-400">
                     {header("title", "Title", "pl-4")}
@@ -146,16 +160,16 @@ export function DocsTable({
                 <tbody>
                   {visible.map((doc) => (
                     <tr key={doc.id} className="border-b border-zinc-100 last:border-b-0 hover:bg-zinc-50 dark:border-zinc-800/70 dark:hover:bg-zinc-950/40">
-                      <td className="max-w-0 py-2.5 pl-4 pr-3">
+                      <td className="py-2.5 pl-4 pr-3">
                         <button type="button" onClick={() => onSelect(doc.id)} className="flex w-full min-w-0 items-start gap-2.5 text-left">
                           <FileText className="mt-0.5 h-4 w-4 shrink-0 text-zinc-400" aria-hidden />
-                          <span className="min-w-0">
-                            <span className="block truncate font-medium text-zinc-900 hover:text-brand-700 dark:text-zinc-100 dark:hover:text-brand-300">{doc.title}</span>
-                            {doc.preview ? <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{doc.preview}</span> : null}
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-medium text-zinc-900 hover:text-brand-700 dark:text-zinc-100 dark:hover:text-brand-300">{decodeIdentifierEntities(doc.title)}</span>
+                            {previewText(doc.preview, doc.title) ? <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{previewText(doc.preview, doc.title)}</span> : null}
                           </span>
                         </button>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-zinc-700 dark:text-zinc-300">{folderLabel(doc.folder)}</td>
+                      <td className="truncate whitespace-nowrap px-3 py-2.5 text-zinc-700 dark:text-zinc-300">{folderLabel(doc.folder)}</td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <span className={cn(
                           "inline-block rounded-full border px-2 py-0.5 text-xs",

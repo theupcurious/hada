@@ -38,6 +38,7 @@ import { useDocumentDraft } from "@/lib/docs/use-document-draft";
 import { AppHeader } from "@/components/app/app-header";
 import { EditorErrorBoundary } from "@/components/docs/editor-error-boundary";
 import { DocsTable } from "@/components/docs/docs-table";
+import { decodeIdentifierEntities } from "@/lib/docs/decode-entities";
 import type { Document } from "@/lib/types/database";
 
 type DocListItem = Pick<Document, "id" | "title" | "folder" | "updated_at"> & {
@@ -526,7 +527,7 @@ function DashboardPageContent() {
                   {isWiki
                     ? <BookOpen className="h-3.5 w-3.5 shrink-0 text-violet-500" />
                     : <Folder className="h-3.5 w-3.5 shrink-0 text-brand-500" />}
-                  <span className="truncate font-medium">{isWiki ? "Wiki" : folder}</span>
+                  <span className="truncate font-medium">{isWiki ? "Wiki" : decodeIdentifierEntities(folder)}</span>
                   {isWiki ? (
                     <span className="ml-auto flex shrink-0 items-center gap-1">
                       {lastUpdatedLabel && (
