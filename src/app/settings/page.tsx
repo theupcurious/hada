@@ -9,6 +9,7 @@ import { AccountTab } from "@/components/settings/account-tab";
 import { MemoryTab } from "@/components/settings/memory-tab";
 import { TasksTab } from "@/components/settings/tasks-tab";
 import { DebugTab } from "@/components/settings/debug-tab";
+import { PlanUsageCard } from "@/components/settings/plan-usage-card";
 import { HelpTab } from "@/components/settings/help-tab";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
 import type { AppLocale } from "@/lib/i18n";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 
-type SettingsTabId = "integrations" | "account" | "memory" | "tasks" | "help" | "status" | "debug";
+type SettingsTabId = "integrations" | "account" | "billing" | "memory" | "tasks" | "help" | "status" | "debug";
 
 type SettingsTabDescriptor = {
   id: SettingsTabId;
@@ -29,6 +30,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
   en: [
     { id: "integrations", label: "Integrations", description: "Google, Telegram, and linked tools", icon: IntegrationsIcon },
     { id: "account", label: "Account", description: "Profile, timezone, and defaults", icon: AccountIcon },
+    { id: "billing", label: "Billing & usage", description: "Plan, usage this month, and billing", icon: BillingIcon },
     { id: "memory", label: "Memory", description: "Saved preferences across chats", icon: MemoryIcon },
     { id: "tasks", label: "Workflows", description: "Automations Hada runs on a schedule", icon: TasksIcon },
     { id: "help", label: "Help", description: "How docs, wiki ingest, and chat signals work", icon: HelpIcon },
@@ -37,6 +39,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
   ko: [
     { id: "integrations", label: "연동", description: "Google, Telegram 및 연결 도구", icon: IntegrationsIcon },
     { id: "account", label: "계정", description: "프로필, 시간대, 기본값", icon: AccountIcon },
+    { id: "billing", label: "결제 및 사용량", description: "요금제, 이번 달 사용량, 결제", icon: BillingIcon },
     { id: "memory", label: "메모리", description: "대화 전반의 저장된 선호도", icon: MemoryIcon },
     { id: "tasks", label: "워크플로우", description: "Hada가 일정에 따라 실행하는 자동화", icon: TasksIcon },
     { id: "help", label: "도움말", description: "문서, 위키 인제스트, 채팅 상태 안내", icon: HelpIcon },
@@ -45,6 +48,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
   ja: [
     { id: "integrations", label: "連携", description: "Google、Telegram、接続済みツール", icon: IntegrationsIcon },
     { id: "account", label: "アカウント", description: "プロフィール、タイムゾーン、既定値", icon: AccountIcon },
+    { id: "billing", label: "請求と使用量", description: "プラン、今月の使用量、請求", icon: BillingIcon },
     { id: "memory", label: "メモリ", description: "会話をまたいで保持される設定", icon: MemoryIcon },
     { id: "tasks", label: "ワークフロー", description: "Hada がスケジュール実行する自動化", icon: TasksIcon },
     { id: "help", label: "ヘルプ", description: "Docs、Wiki取り込み、状態表示の説明", icon: HelpIcon },
@@ -53,6 +57,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
   zh: [
     { id: "integrations", label: "集成", description: "Google、Telegram 和已连接工具", icon: IntegrationsIcon },
     { id: "account", label: "账户", description: "个人资料、时区和默认设置", icon: AccountIcon },
+    { id: "billing", label: "账单与用量", description: "套餐、本月用量和账单", icon: BillingIcon },
     { id: "memory", label: "记忆", description: "跨会话保存的偏好与事实", icon: MemoryIcon },
     { id: "tasks", label: "工作流", description: "Hada 按计划运行的自动化", icon: TasksIcon },
     { id: "help", label: "帮助", description: "文档、Wiki 导入与状态提示说明", icon: HelpIcon },
@@ -159,6 +164,7 @@ function SettingsContent() {
             </div>
             {activeTab === "integrations" ? <IntegrationsTab /> : null}
             {activeTab === "account" ? <AccountTab /> : null}
+            {activeTab === "billing" ? <PlanUsageCard /> : null}
             {activeTab === "memory" ? <MemoryTab /> : null}
             {activeTab === "tasks" ? <TasksTab /> : null}
             {activeTab === "help" ? <HelpTab /> : null}
@@ -174,8 +180,9 @@ function SettingsContent() {
         className="hidden h-full w-full flex-col md:flex md:flex-row"
         orientation="vertical"
       >
-        <div className="hidden w-56 shrink-0 flex-col border-r border-border/60 bg-card/50 p-4 backdrop-blur-sm md:flex">
-          <TabsList className="flex h-auto flex-col gap-1 bg-transparent">
+        <div className="hidden w-60 shrink-0 flex-col gap-4 border-r border-zinc-200 px-4 py-6 dark:border-zinc-800 md:flex">
+          <h1 className="px-2.5 font-display text-[1.75rem] font-semibold leading-tight tracking-[-0.01em] text-zinc-950 dark:text-zinc-50">{copy.title}</h1>
+          <TabsList aria-label={copy.title} className="flex h-auto flex-col items-stretch gap-0.5 bg-transparent p-0">
             {tabs.map((tab) => {
               const Icon = tab.icon;
 
@@ -183,9 +190,9 @@ function SettingsContent() {
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="w-full justify-start rounded-lg px-3 py-2 text-left transition-all duration-200 data-[state=active]:border-l-2 data-[state=active]:border-l-brand-500 data-[state=active]:bg-muted data-[state=active]:shadow-sm"
+                  className="h-9 w-full justify-start gap-2.5 rounded-md px-2.5 text-left text-sm font-normal text-zinc-600 shadow-none transition-colors hover:bg-zinc-900/[0.04] hover:text-zinc-950 data-[state=active]:bg-white data-[state=active]:font-semibold data-[state=active]:text-zinc-950 data-[state=active]:shadow-[0_0_0_1px] data-[state=active]:shadow-zinc-200 dark:text-zinc-400 dark:hover:bg-white/[0.04] dark:hover:text-zinc-100 dark:data-[state=active]:bg-zinc-900 dark:data-[state=active]:text-zinc-50 dark:data-[state=active]:shadow-zinc-800"
                 >
-                  <Icon className="mr-2 h-4 w-4" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   {tab.label}
                 </TabsTrigger>
               );
@@ -193,13 +200,16 @@ function SettingsContent() {
           </TabsList>
         </div>
 
-        <div data-settings-scroll className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-4 sm:px-4 md:p-6">
+        <div data-settings-scroll className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-4 sm:px-4 md:px-10 md:py-8">
           <div className="max-w-3xl">
             <TabsContent value="integrations" className="mt-0">
               <IntegrationsTab />
             </TabsContent>
             <TabsContent value="account" className="mt-0">
               <AccountTab />
+            </TabsContent>
+            <TabsContent value="billing" className="mt-0">
+              <PlanUsageCard />
             </TabsContent>
             <TabsContent value="memory" className="mt-0">
               <MemoryTab />
@@ -284,6 +294,15 @@ function HelpIcon({ className }: { className?: string }) {
       <circle cx="12" cy="12" r="10" />
       <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
       <path d="M12 17h.01" />
+    </svg>
+  );
+}
+
+function BillingIcon({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <rect x="2" y="5" width="20" height="14" rx="2" />
+      <path d="M2 10h20" />
     </svg>
   );
 }

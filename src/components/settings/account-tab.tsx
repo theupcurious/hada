@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { PlanUsageCard } from "@/components/settings/plan-usage-card";
 import { createClient } from "@/lib/supabase/client";
 import { PERSONAS } from "@/lib/chat/personas";
 import {
@@ -486,8 +485,6 @@ export function AccountTab() {
           </div>
         </CardContent>
       </Card>
-
-      <PlanUsageCard />
 
       <Card>
         <CardHeader>

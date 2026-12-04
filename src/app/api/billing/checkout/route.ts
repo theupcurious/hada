@@ -18,8 +18,8 @@ export async function POST(request: NextRequest) {
   const config = getBillingConfig();
   if (!config) return jsonResponse({ error: "Billing isn’t set up yet." }, 503);
 
-  const successUrl = appUrl("/settings?tab=account&billing=success");
-  const cancelUrl = appUrl("/settings?tab=account&billing=cancelled");
+  const successUrl = appUrl("/settings?tab=billing&billing=success");
+  const cancelUrl = appUrl("/settings?tab=billing&billing=cancelled");
   if (!successUrl || !cancelUrl) {
     console.error("NEXT_PUBLIC_APP_URL is not set; cannot build Stripe redirect URLs");
     return jsonResponse({ error: "Billing isn’t set up yet." }, 503);

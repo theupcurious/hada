@@ -172,7 +172,7 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
 
       <div className="mt-auto flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-zinc-800">
         {usage && (
-          <Link href="/settings?tab=account" onClick={onNavigate} className="flex flex-col gap-2 rounded-md px-2.5 py-1 hover:bg-zinc-900/[0.04] dark:hover:bg-white/[0.04]">
+          <Link href="/settings?tab=billing" onClick={onNavigate} className="flex flex-col gap-2 rounded-md px-2.5 py-1 hover:bg-zinc-900/[0.04] dark:hover:bg-white/[0.04]">
             <span className="flex justify-between text-xs text-zinc-500 dark:text-zinc-400">
               <span>{usage.label}</span><span className="tabular-nums">{usage.count ?? copy.usage}</span>
             </span>

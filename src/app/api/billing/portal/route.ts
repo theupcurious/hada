@@ -10,7 +10,7 @@ export async function POST() {
   if (authError || !user) return jsonResponse({ error: "Unauthorized" }, 401);
 
   const config = getBillingConfig();
-  const returnUrl = appUrl("/settings?tab=account");
+  const returnUrl = appUrl("/settings?tab=billing");
   if (!config || !returnUrl) return jsonResponse({ error: "Billing isn’t set up yet." }, 503);
 
   try {
