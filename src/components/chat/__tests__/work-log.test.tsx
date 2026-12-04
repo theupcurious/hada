@@ -38,6 +38,7 @@ describe("buildWorkLogSteps", () => {
       {
         id: "1",
         status: "done",
+        partial: true,
         label: "Read 2 of 3 sources",
         detail: "1 couldn't be opened — the site blocked automated access (403)",
       },
