@@ -4,16 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, CircleCheck, FileText, FolderKanban, MessageSquare, Plus, Search, Settings, Workflow, type LucideIcon } from "lucide-react";
 import { APPROVALS_CHANGED_EVENT } from "@/lib/approvals";
+import type { ActiveRun } from "@/lib/active-runs";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { Space } from "@/components/chat/space-switcher";
 import type { AppLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const COPY: Record<AppLocale, { nav: string[]; spaces: string; general: string; newSpace: string; settings: string; usage: string; navLabel: string; search: string }> = {
-  en: { nav: ["Chat", "Spaces", "Docs", "Workflows", "Activity", "Approvals"], spaces: "Spaces", general: "General", newSpace: "New space", settings: "Settings", usage: "Usage", navLabel: "Main navigation", search: "Search or jump to…" },
-  ko: { nav: ["채팅", "스페이스", "문서", "워크플로우", "활동", "승인"], spaces: "스페이스", general: "일반", newSpace: "새 스페이스", settings: "설정", usage: "사용량", navLabel: "주 메뉴", search: "검색 또는 이동…" },
-  ja: { nav: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ", "承認"], spaces: "スペース", general: "一般", newSpace: "新しいスペース", settings: "設定", usage: "使用量", navLabel: "メインナビゲーション", search: "検索・移動…" },
-  zh: { nav: ["聊天", "空间", "文档", "工作流", "活动", "审批"], spaces: "空间", general: "通用", newSpace: "新建空间", settings: "设置", usage: "用量", navLabel: "主导航", search: "搜索或跳转…" },
+const COPY: Record<AppLocale, { nav: string[]; spaces: string; general: string; newSpace: string; settings: string; usage: string; navLabel: string; search: string; running: string }> = {
+  en: { nav: ["Chat", "Spaces", "Docs", "Workflows", "Activity", "Approvals"], spaces: "Spaces", general: "General", newSpace: "New space", settings: "Settings", usage: "Usage", navLabel: "Main navigation", search: "Search or jump to…", running: "Running" },
+  ko: { nav: ["채팅", "스페이스", "문서", "워크플로우", "활동", "승인"], spaces: "스페이스", general: "일반", newSpace: "새 스페이스", settings: "설정", usage: "사용량", navLabel: "주 메뉴", search: "검색 또는 이동…", running: "진행 중" },
+  ja: { nav: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ", "承認"], spaces: "スペース", general: "一般", newSpace: "新しいスペース", settings: "設定", usage: "使用量", navLabel: "メインナビゲーション", search: "検索・移動…", running: "実行中" },
+  zh: { nav: ["聊天", "空间", "文档", "工作流", "活动", "审批"], spaces: "空间", general: "通用", newSpace: "新建空间", settings: "设置", usage: "用量", navLabel: "主导航", search: "搜索或跳转…", running: "进行中" },
 };
 
 /** Window event that opens the ⌘K palette (the chat page's, or the app-wide one elsewhere). */
@@ -75,6 +76,7 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
   const [fetchedSpaces, setFetchedSpaces] = useState<Space[] | null>(null);
   const [usage, setUsage] = useState<UsageSummary | null>(null);
   const [pendingApprovals, setPendingApprovals] = useState(0);
+  const [running, setRunning] = useState<ActiveRun[]>([]);
   const spaces = providedSpaces ?? fetchedSpaces ?? [];
 
   useEffect(() => {
@@ -114,6 +116,26 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
     load();
     window.addEventListener(APPROVALS_CHANGED_EVENT, load);
     return () => { cancelled = true; window.removeEventListener(APPROVALS_CHANGED_EVENT, load); };
+  }, []);
+
+  // Running tasks: checked on load and when the window regains focus, then
+  // every 10 s only while something is running.
+  useEffect(() => {
+    let cancelled = false;
+    let timer: number | undefined;
+    const load = () => {
+      window.clearTimeout(timer);
+      void fetch("/api/runs/active", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (cancelled || !Array.isArray(data?.active)) return;
+          setRunning(data.active);
+          if (data.active.length) timer = window.setTimeout(load, 10_000);
+        })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener("focus", load);
+    return () => { cancelled = true; window.clearTimeout(timer); window.removeEventListener("focus", load); };
   }, []);
 
   const withSpace = (path: string) => (activeSpaceId ? `${path}?project=${encodeURIComponent(activeSpaceId)}` : path);
@@ -175,6 +197,19 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
           );
         })}
       </nav>
+
+      {running.length > 0 && (
+        <section aria-label={copy.running} className="flex flex-col gap-0.5">
+          <span className="px-2.5 pb-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">{copy.running}</span>
+          {running.map((run) => (
+            <Link key={run.id} href={run.href} onClick={onNavigate} title={run.label}
+              className="flex min-h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] text-zinc-700 hover:bg-zinc-900/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.04]">
+              <span className="flex w-4 shrink-0 justify-center" aria-hidden><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-500" /></span>
+              <span className="min-w-0 flex-1 truncate">{run.label}</span>
+            </Link>
+          ))}
+        </section>
+      )}
 
       <section aria-label={copy.spaces} className="flex flex-col gap-0.5">
         <div className="flex items-center justify-between px-2.5 pb-1">
