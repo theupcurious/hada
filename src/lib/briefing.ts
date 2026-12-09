@@ -45,7 +45,8 @@ function partsInZone(date: Date, timeZone: string) {
 /** The UTC instants where today starts and ends in `timeZone` (invalid zones fall back to UTC). */
 export function dayBoundsInZone(now: Date, timeZone: string): { start: Date; end: Date; timeZone: string } {
   let zone = timeZone;
-  try { new Intl.DateTimeFormat("en-US", { timeZone: zone }); } catch { zone = "UTC"; }
+  // Canonical name, e.g. a stored "SINGAPORE" becomes "Asia/Singapore".
+  try { zone = new Intl.DateTimeFormat("en-US", { timeZone: zone }).resolvedOptions().timeZone; } catch { zone = "UTC"; }
   const local = partsInZone(now, zone);
   const asUtc = Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second);
   const offsetMs = asUtc - Math.floor(now.getTime() / 1000) * 1000;

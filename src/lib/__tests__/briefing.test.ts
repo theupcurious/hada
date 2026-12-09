@@ -16,6 +16,12 @@ describe("dayBoundsInZone", () => {
     expect(bad.timeZone).toBe("UTC");
     expect(bad.start.toISOString()).toBe("2026-12-09T00:00:00.000Z");
   });
+
+  it("returns the canonical zone name for loosely stored zones", () => {
+    const sg = dayBoundsInZone(new Date("2026-12-09T01:30:00Z"), "SINGAPORE");
+    expect(sg.timeZone).toBe("Asia/Singapore");
+    expect(sg.start.toISOString()).toBe("2026-12-08T16:00:00.000Z");
+  });
 });
 
 describe("senderName", () => {
