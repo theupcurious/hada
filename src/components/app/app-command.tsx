@@ -2,17 +2,17 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, FileText, FolderKanban, MessageSquare, Plus, Settings, Workflow } from "lucide-react";
+import { Activity, CircleCheck, FileText, FolderKanban, MessageSquare, Plus, Settings, Workflow } from "lucide-react";
 import { CommandPalette, type CommandItem } from "@/components/chat/command-palette";
 import { OPEN_COMMAND_EVENT, SpaceGlyph } from "@/components/app/app-sidebar";
 import type { Space } from "@/components/chat/space-switcher";
 import type { AppLocale } from "@/lib/i18n";
 
 const COPY: Record<AppLocale, { placeholder: string; goTo: string; spaces: string; general: string; newSpace: string; pages: string[] }> = {
-  en: { placeholder: "Search pages and spaces…", goTo: "Go to", spaces: "Spaces", general: "General", newSpace: "New space", pages: ["Chat", "Spaces", "Docs", "Workflows", "Activity", "Settings"] },
-  ko: { placeholder: "페이지와 스페이스 검색…", goTo: "이동", spaces: "스페이스", general: "일반", newSpace: "새 스페이스", pages: ["채팅", "스페이스", "문서", "워크플로우", "활동", "설정"] },
-  ja: { placeholder: "ページとスペースを検索…", goTo: "移動", spaces: "スペース", general: "一般", newSpace: "新しいスペース", pages: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ", "設定"] },
-  zh: { placeholder: "搜索页面和空间…", goTo: "前往", spaces: "空间", general: "通用", newSpace: "新建空间", pages: ["聊天", "空间", "文档", "工作流", "活动", "设置"] },
+  en: { placeholder: "Search pages and spaces…", goTo: "Go to", spaces: "Spaces", general: "General", newSpace: "New space", pages: ["Chat", "Spaces", "Docs", "Workflows", "Activity", "Approvals", "Settings"] },
+  ko: { placeholder: "페이지와 스페이스 검색…", goTo: "이동", spaces: "스페이스", general: "일반", newSpace: "새 스페이스", pages: ["채팅", "스페이스", "문서", "워크플로우", "활동", "승인", "설정"] },
+  ja: { placeholder: "ページとスペースを検索…", goTo: "移動", spaces: "スペース", general: "一般", newSpace: "新しいスペース", pages: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ", "承認", "設定"] },
+  zh: { placeholder: "搜索页面和空间…", goTo: "前往", spaces: "空间", general: "通用", newSpace: "新建空间", pages: ["聊天", "空间", "文档", "工作流", "活动", "审批", "设置"] },
 };
 
 const PAGES = [
@@ -21,6 +21,7 @@ const PAGES = [
   { path: "/docs", icon: FileText },
   { path: "/workflows", icon: Workflow },
   { path: "/activity", icon: Activity },
+  { path: "/approvals", icon: CircleCheck },
   { path: "/settings", icon: Settings },
 ];
 

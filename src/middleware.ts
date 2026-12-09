@@ -10,6 +10,7 @@ export const config = {
     "/auth/:path*",
     "/chat/:path*",
     "/workflows/:path*",
+    "/approvals/:path*",
     "/projects/:path*",
     "/activity/:path*",
     "/dashboard/:path*",

@@ -2,17 +2,18 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity, FileText, FolderKanban, MessageSquare, Plus, Search, Settings, Workflow, type LucideIcon } from "lucide-react";
+import { Activity, CircleCheck, FileText, FolderKanban, MessageSquare, Plus, Search, Settings, Workflow, type LucideIcon } from "lucide-react";
+import { APPROVALS_CHANGED_EVENT } from "@/lib/approvals";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import type { Space } from "@/components/chat/space-switcher";
 import type { AppLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const COPY: Record<AppLocale, { nav: string[]; spaces: string; general: string; newSpace: string; settings: string; usage: string; navLabel: string; search: string }> = {
-  en: { nav: ["Chat", "Spaces", "Docs", "Workflows", "Activity"], spaces: "Spaces", general: "General", newSpace: "New space", settings: "Settings", usage: "Usage", navLabel: "Main navigation", search: "Search or jump to…" },
-  ko: { nav: ["채팅", "스페이스", "문서", "워크플로우", "활동"], spaces: "스페이스", general: "일반", newSpace: "새 스페이스", settings: "설정", usage: "사용량", navLabel: "주 메뉴", search: "검색 또는 이동…" },
-  ja: { nav: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ"], spaces: "スペース", general: "一般", newSpace: "新しいスペース", settings: "設定", usage: "使用量", navLabel: "メインナビゲーション", search: "検索・移動…" },
-  zh: { nav: ["聊天", "空间", "文档", "工作流", "活动"], spaces: "空间", general: "通用", newSpace: "新建空间", settings: "设置", usage: "用量", navLabel: "主导航", search: "搜索或跳转…" },
+  en: { nav: ["Chat", "Spaces", "Docs", "Workflows", "Activity", "Approvals"], spaces: "Spaces", general: "General", newSpace: "New space", settings: "Settings", usage: "Usage", navLabel: "Main navigation", search: "Search or jump to…" },
+  ko: { nav: ["채팅", "스페이스", "문서", "워크플로우", "활동", "승인"], spaces: "스페이스", general: "일반", newSpace: "새 스페이스", settings: "설정", usage: "사용량", navLabel: "주 메뉴", search: "검색 또는 이동…" },
+  ja: { nav: ["チャット", "スペース", "文書", "ワークフロー", "アクティビティ", "承認"], spaces: "スペース", general: "一般", newSpace: "新しいスペース", settings: "設定", usage: "使用量", navLabel: "メインナビゲーション", search: "検索・移動…" },
+  zh: { nav: ["聊天", "空间", "文档", "工作流", "活动", "审批"], spaces: "空间", general: "通用", newSpace: "新建空间", settings: "设置", usage: "用量", navLabel: "主导航", search: "搜索或跳转…" },
 };
 
 /** Window event that opens the ⌘K palette (the chat page's, or the app-wide one elsewhere). */
@@ -24,6 +25,7 @@ const NAV: Array<{ path: string; icon: LucideIcon }> = [
   { path: "/docs", icon: FileText },
   { path: "/workflows", icon: Workflow },
   { path: "/activity", icon: Activity },
+  { path: "/approvals", icon: CircleCheck },
 ];
 
 /** Stable hue from a space id, so an uncoloured space keeps the same dot everywhere. */
@@ -72,6 +74,7 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
   const copy = COPY[locale];
   const [fetchedSpaces, setFetchedSpaces] = useState<Space[] | null>(null);
   const [usage, setUsage] = useState<UsageSummary | null>(null);
+  const [pendingApprovals, setPendingApprovals] = useState(0);
   const spaces = providedSpaces ?? fetchedSpaces ?? [];
 
   useEffect(() => {
@@ -99,6 +102,18 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
       })
       .catch(() => {});
     return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void fetch("/api/approvals", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+        .then((data) => { if (!cancelled && Array.isArray(data?.approvals)) setPendingApprovals(data.approvals.length); })
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener(APPROVALS_CHANGED_EVENT, load);
+    return () => { cancelled = true; window.removeEventListener(APPROVALS_CHANGED_EVENT, load); };
   }, []);
 
   const withSpace = (path: string) => (activeSpaceId ? `${path}?project=${encodeURIComponent(activeSpaceId)}` : path);
@@ -152,7 +167,10 @@ export function AppSidebar({ locale, pathname, isWorkflowsTab, activeSpaceId, sp
           return (
             <Link key={path} href={withSpace(path)} aria-current={active ? "page" : undefined} onClick={onNavigate} className={row(active)}>
               <Icon className={cn("h-4 w-4 shrink-0", active ? "text-brand-600 dark:text-brand-400" : "")} aria-hidden />
-              {copy.nav[i]}
+              <span className="flex-1">{copy.nav[i]}</span>
+              {path === "/approvals" && pendingApprovals > 0 && (
+                <span className="rounded-full bg-brand-600 px-1.5 text-[11px] font-semibold tabular-nums leading-5 text-white" aria-label={`${pendingApprovals} waiting`}>{pendingApprovals}</span>
+              )}
             </Link>
           );
         })}

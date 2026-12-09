@@ -14,7 +14,9 @@ import { recordUsage, runWithUsageContext, setUsageAgentRunId } from "@/lib/usag
 import { assertWithinQuota } from "@/lib/usage/quota";
 import { resolveProviderSelection, type OpenRouterReasoningConfig } from "@/lib/chat/providers";
 import { resolveRunBudget } from "@/lib/chat/runtime-budgets";
-import { policyForSource } from "@/lib/chat/tool-permissions";
+import { DEFAULT_POLICY, policyForSource } from "@/lib/chat/tool-permissions";
+import { applyToolRules, normalizeToolRules } from "@/lib/chat/tool-rules";
+import { appUrl } from "@/lib/billing/routes";
 import { createTools } from "@/lib/chat/tools";
 import type { ToolContext } from "@/lib/chat/tools/types";
 import { isAdminEmail } from "@/lib/auth/admin";
@@ -234,7 +236,10 @@ async function processMessageInRun(options: ProcessMessageOptions): Promise<Proc
       reasoning,
       timeout: runBudget.timeoutMs,
       idleTimeout: runBudget.idleTimeoutMs,
-      permissionPolicy: policyForSource(options.source),
+      permissionPolicy: policyForSource(
+        options.source,
+        applyToolRules(DEFAULT_POLICY, normalizeToolRules(builtPrompt.userSettings.tool_rules)),
+      ),
     })) {
       if (event.type === "tool_call") {
         toolCallArgs.set(event.callId, event.args);
@@ -303,6 +308,11 @@ async function processMessageInRun(options: ProcessMessageOptions): Promise<Proc
       );
     }
     responseText = strippedText;
+    // Off the web there is no approval card, so point to where it waits.
+    if (pendingConfirmation && options.source !== "web") {
+      const link = appUrl("/approvals");
+      responseText += `\n\nThis needs your approval before I run it${link ? `: ${link}` : " — open Approvals in Hada."}`;
+    }
     const cards = extractCardsFromToolResults(toolResultsForCards);
     const retrievalMetadata = buildRetrievalMetadata(context, contextHint);
     // Pages that couldn't be opened are said in the reply, not just in Activity.

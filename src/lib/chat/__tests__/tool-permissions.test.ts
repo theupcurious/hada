@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkPermission, DEFAULT_POLICY, policyForSource, UNTRUSTED_OUTPUT_TOOLS } from "@/lib/chat/tool-permissions";
+import { applyToolRules, normalizeToolRules } from "@/lib/chat/tool-rules";
 
 describe("tool permissions", () => {
   it("defaults: low/medium allow, high confirm, gmail_draft confirm", () => {
@@ -18,16 +19,23 @@ describe("tool permissions", () => {
     expect(checkPermission(DEFAULT_POLICY, "save_memory", "medium", 0, { untrustedContentSeen: true })).toBe("allow");
   });
 
-  it("non-web sources turn confirm into deny (no one can approve there)", () => {
-    for (const source of ["telegram", "scheduled"] as const) {
+  it("every source keeps confirm, so actions queue for approval instead of being denied", () => {
+    for (const source of ["web", "telegram", "scheduled"] as const) {
       const policy = policyForSource(source);
-      expect(checkPermission(policy, "gmail_send", "high", 0)).toBe("deny");
-      expect(checkPermission(policy, "gmail_draft", "medium", 0)).toBe("deny");
-      expect(checkPermission(policy, "schedule_task", "medium", 0, { untrustedContentSeen: true })).toBe("deny");
-      expect(checkPermission(policy, "schedule_task", "medium", 0)).toBe("allow");
+      expect(checkPermission(policy, "gmail_send", "high", 0)).toBe("confirm");
+      expect(checkPermission(policy, "schedule_task", "medium", 0, { untrustedContentSeen: true })).toBe("confirm");
       expect(checkPermission(policy, "web_search", "low", 0)).toBe("allow");
     }
-    expect(policyForSource("web")).toBe(DEFAULT_POLICY);
+  });
+
+  it("applies user tool rules, but asks again for a user-allowed action after untrusted content", () => {
+    const policy = applyToolRules(DEFAULT_POLICY, normalizeToolRules({ gmail_send: "allow", web_search: "off", delete_document: "ask", bogus: "allow", create_document: "maybe" }));
+    expect(checkPermission(policy, "gmail_send", "high", 0)).toBe("allow");
+    expect(checkPermission(policy, "gmail_send", "high", 0, { untrustedContentSeen: true })).toBe("confirm");
+    expect(checkPermission(policy, "web_search", "low", 0)).toBe("deny");
+    expect(checkPermission(policy, "delete_document", "high", 0)).toBe("confirm");
+    expect(policy.toolOverrides).not.toHaveProperty("bogus");
+    expect(checkPermission(policy, "create_document", "medium", 0)).toBe("allow");
   });
 
   it("marks external-content tools as untrusted", () => {

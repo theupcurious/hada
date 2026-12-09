@@ -10,6 +10,7 @@ import { MemoryTab } from "@/components/settings/memory-tab";
 import { TasksTab } from "@/components/settings/tasks-tab";
 import { DebugTab } from "@/components/settings/debug-tab";
 import { PlanUsageCard } from "@/components/settings/plan-usage-card";
+import { PermissionsTab } from "@/components/settings/permissions-tab";
 import { HelpTab } from "@/components/settings/help-tab";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
 import type { AppLocale } from "@/lib/i18n";
@@ -17,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ComponentType } from "react";
 
-type SettingsTabId = "integrations" | "account" | "billing" | "memory" | "tasks" | "help" | "status" | "debug";
+type SettingsTabId = "integrations" | "account" | "billing" | "permissions" | "memory" | "tasks" | "help" | "status" | "debug";
 
 type SettingsTabDescriptor = {
   id: SettingsTabId;
@@ -31,6 +32,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
     { id: "integrations", label: "Integrations", description: "Google, Telegram, and linked tools", icon: IntegrationsIcon },
     { id: "account", label: "Account", description: "Profile, timezone, and defaults", icon: AccountIcon },
     { id: "billing", label: "Billing & usage", description: "Plan, usage this month, and billing", icon: BillingIcon },
+    { id: "permissions", label: "Permissions", description: "What Hada may do on its own", icon: PermissionsIcon },
     { id: "memory", label: "Memory", description: "Saved preferences across chats", icon: MemoryIcon },
     { id: "tasks", label: "Workflows", description: "Automations Hada runs on a schedule", icon: TasksIcon },
     { id: "help", label: "Help", description: "How docs, wiki ingest, and chat signals work", icon: HelpIcon },
@@ -40,6 +42,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
     { id: "integrations", label: "연동", description: "Google, Telegram 및 연결 도구", icon: IntegrationsIcon },
     { id: "account", label: "계정", description: "프로필, 시간대, 기본값", icon: AccountIcon },
     { id: "billing", label: "결제 및 사용량", description: "요금제, 이번 달 사용량, 결제", icon: BillingIcon },
+    { id: "permissions", label: "권한", description: "Hada가 스스로 할 수 있는 일", icon: PermissionsIcon },
     { id: "memory", label: "메모리", description: "대화 전반의 저장된 선호도", icon: MemoryIcon },
     { id: "tasks", label: "워크플로우", description: "Hada가 일정에 따라 실행하는 자동화", icon: TasksIcon },
     { id: "help", label: "도움말", description: "문서, 위키 인제스트, 채팅 상태 안내", icon: HelpIcon },
@@ -49,6 +52,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
     { id: "integrations", label: "連携", description: "Google、Telegram、接続済みツール", icon: IntegrationsIcon },
     { id: "account", label: "アカウント", description: "プロフィール、タイムゾーン、既定値", icon: AccountIcon },
     { id: "billing", label: "請求と使用量", description: "プラン、今月の使用量、請求", icon: BillingIcon },
+    { id: "permissions", label: "権限", description: "Hada が自分で実行できること", icon: PermissionsIcon },
     { id: "memory", label: "メモリ", description: "会話をまたいで保持される設定", icon: MemoryIcon },
     { id: "tasks", label: "ワークフロー", description: "Hada がスケジュール実行する自動化", icon: TasksIcon },
     { id: "help", label: "ヘルプ", description: "Docs、Wiki取り込み、状態表示の説明", icon: HelpIcon },
@@ -58,6 +62,7 @@ const SETTINGS_TABS_BY_LOCALE: Record<AppLocale, SettingsTabDescriptor[]> = {
     { id: "integrations", label: "集成", description: "Google、Telegram 和已连接工具", icon: IntegrationsIcon },
     { id: "account", label: "账户", description: "个人资料、时区和默认设置", icon: AccountIcon },
     { id: "billing", label: "账单与用量", description: "套餐、本月用量和账单", icon: BillingIcon },
+    { id: "permissions", label: "权限", description: "Hada 可以自行执行的操作", icon: PermissionsIcon },
     { id: "memory", label: "记忆", description: "跨会话保存的偏好与事实", icon: MemoryIcon },
     { id: "tasks", label: "工作流", description: "Hada 按计划运行的自动化", icon: TasksIcon },
     { id: "help", label: "帮助", description: "文档、Wiki 导入与状态提示说明", icon: HelpIcon },
@@ -165,6 +170,7 @@ function SettingsContent() {
             {activeTab === "integrations" ? <IntegrationsTab /> : null}
             {activeTab === "account" ? <AccountTab /> : null}
             {activeTab === "billing" ? <PlanUsageCard /> : null}
+            {activeTab === "permissions" ? <PermissionsTab /> : null}
             {activeTab === "memory" ? <MemoryTab /> : null}
             {activeTab === "tasks" ? <TasksTab /> : null}
             {activeTab === "help" ? <HelpTab /> : null}
@@ -210,6 +216,9 @@ function SettingsContent() {
             </TabsContent>
             <TabsContent value="billing" className="mt-0">
               <PlanUsageCard />
+            </TabsContent>
+            <TabsContent value="permissions" className="mt-0">
+              <PermissionsTab />
             </TabsContent>
             <TabsContent value="memory" className="mt-0">
               <MemoryTab />
@@ -303,6 +312,15 @@ function BillingIcon({ className }: { className?: string }) {
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
       <rect x="2" y="5" width="20" height="14" rx="2" />
       <path d="M2 10h20" />
+    </svg>
+  );
+}
+
+function PermissionsIcon({ className }: { className?: string }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }

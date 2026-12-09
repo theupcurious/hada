@@ -48,26 +48,13 @@ export const DEFAULT_POLICY: PermissionPolicy = {
 };
 
 /**
- * The confirm flow only exists on the web UI (a pending action is stored on
- * the assistant message and approved from chat). On Telegram and scheduled
- * runs nobody is there to approve, so anything that would `confirm` is denied
- * outright — the model gets a reason string and the run continues, instead of
- * silently stalling.
+ * Every source can now ask for approval: a pending action is stored on the
+ * assistant message and listed on the Approvals page (/approvals), so Telegram
+ * and scheduled runs queue it instead of being denied. Kept as the single entry
+ * point so a source can be special-cased again without touching callers.
  */
-export function policyForSource(source: MessageSource, base: PermissionPolicy = DEFAULT_POLICY): PermissionPolicy {
-  if (source === "web") return base;
-  const flip = (d: PermissionDecision): PermissionDecision => (d === "confirm" ? "deny" : d);
-  return {
-    ...base,
-    riskDefaults: {
-      low: flip(base.riskDefaults.low),
-      medium: flip(base.riskDefaults.medium),
-      high: flip(base.riskDefaults.high),
-    },
-    toolOverrides: Object.fromEntries(
-      Object.entries(base.toolOverrides ?? {}).map(([name, d]) => [name, flip(d)]),
-    ),
-  };
+export function policyForSource(_source: MessageSource, base: PermissionPolicy = DEFAULT_POLICY): PermissionPolicy {
+  return base;
 }
 
 export function checkPermission(
@@ -77,9 +64,11 @@ export function checkPermission(
   callCountThisRun: number,
   context: { untrustedContentSeen?: boolean } = {},
 ): PermissionDecision {
-  // Tool override takes highest priority
-  if (policy.toolOverrides?.[toolName]) {
-    return policy.toolOverrides[toolName];
+  // Tool override takes highest priority. A user's "allow" still goes back to
+  // asking once untrusted content has been read this turn (see below).
+  const override = policy.toolOverrides?.[toolName];
+  if (override && override !== "allow") {
+    return override;
   }
 
   // Rate limit check
@@ -88,14 +77,13 @@ export function checkPermission(
     return "deny";
   }
 
-  const decision = policy.riskDefaults[riskLevel];
+  const decision = override ?? policy.riskDefaults[riskLevel];
   if (
     decision === "allow" &&
     context.untrustedContentSeen &&
-    policy.escalateAfterUntrusted?.includes(toolName)
+    (policy.escalateAfterUntrusted?.includes(toolName) || (override === "allow" && riskLevel !== "low"))
   ) {
-    // Same non-web caveat as policyForSource: confirm is only actionable on web.
-    return policy.riskDefaults.high === "deny" ? "deny" : "confirm";
+    return "confirm";
   }
   return decision;
 }
