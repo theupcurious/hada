@@ -62,6 +62,32 @@ describe("NeedsYou", () => {
     expect(screen.queryByText("Renew passport")).not.toBeInTheDocument();
   });
 
+  it("keeps a second ticked to-do (and its undo) when the first one's removal reloads the list", async () => {
+    stubFetch();
+    render(<NeedsYou locale="en" pendingApprovals={0} running={[]} activeSpaceId={null} />);
+    await screen.findByText("Renew passport");
+
+    vi.useFakeTimers();
+    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: "Mark done: Renew passport" })); });
+    await act(async () => { vi.advanceTimersByTime(1000); });
+    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: "Mark done: Send Alex the intro" })); });
+    await act(async () => { vi.advanceTimersByTime(600); });
+
+    expect(screen.queryByText("Renew passport")).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Mark not done: Send Alex the intro" })).toBeInTheDocument();
+  });
+
+  it("puts the text back when a to-do can't be saved", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => (url === "/api/todos"
+      ? new Response(JSON.stringify({ error: "nope" }), { status: 500 })
+      : new Response(JSON.stringify({ todos: [], failedWorkflows: [] }), { status: 200 }))));
+    render(<NeedsYou locale="en" pendingApprovals={0} running={[]} activeSpaceId={null} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add a to-do" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Add a to-do" }), { target: { value: "Book flights" } });
+    fireEvent.submit(screen.getByRole("textbox", { name: "Add a to-do" }));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Add a to-do" })).toHaveValue("Book flights"));
+  });
+
   it("adds a to-do to the current Space", async () => {
     const fetchMock = stubFetch();
     render(<NeedsYou locale="en" pendingApprovals={0} running={[]} activeSpaceId="space-1" />);

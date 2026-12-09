@@ -165,6 +165,15 @@ function describeAction(functionName: string, args: Record<string, unknown>): Ac
           ["End", str("end")],
         ]),
       };
+    case "add_todo":
+      return {
+        title: "Add this to your to-dos?",
+        verb: "Add",
+        details: compact([
+          ["To-do", str("title")],
+          ["Due", str("due_on")],
+        ]),
+      };
     case "delete_document":
       return {
         title: "Delete this document?",

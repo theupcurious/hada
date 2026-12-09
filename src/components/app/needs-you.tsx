@@ -69,6 +69,8 @@ export function NeedsYou({ locale, pendingApprovals, running, activeSpaceId, onN
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const timers = useRef(new Map<string, number>());
+  const doneRef = useRef(done);
+  useEffect(() => { doneRef.current = done; }, [done]);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,7 +79,13 @@ export function NeedsYou({ locale, pendingApprovals, running, activeSpaceId, onN
         .then((data: NeedsYouData | null) => {
           if (cancelled || !data) return;
           setToday(localToday(new Date()));
-          if (Array.isArray(data.todos)) setTodos(data.todos);
+          if (Array.isArray(data.todos)) {
+            // Keep ticked items still lingering (and undoable) even though the server no longer lists them.
+            setTodos((current) => {
+              const lingering = current.filter((todo) => doneRef.current.has(todo.id) && !data.todos.some((item) => item.id === todo.id));
+              return [...data.todos, ...lingering];
+            });
+          }
           if (Array.isArray(data.failedWorkflows)) setFailed(data.failedWorkflows);
         })
         .catch(() => {});
@@ -132,10 +140,12 @@ export function NeedsYou({ locale, pendingApprovals, running, activeSpaceId, onN
     const title = draft.replace(/\s+/g, " ").trim();
     if (!title) { setAdding(false); return; }
     setDraft("");
+    // Put the text back if it couldn't be saved (e.g. before migration 028 is applied).
+    const restore = () => setDraft((current) => current || title);
     void fetch("/api/todos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, projectId: activeSpaceId }) })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { todo?: TodoItem } | null) => { if (data?.todo) setTodos((current) => [...current, data.todo!]); })
-      .catch(() => {});
+      .then((data: { todo?: TodoItem } | null) => { if (data?.todo) setTodos((current) => [...current, data.todo!]); else restore(); })
+      .catch(restore);
   };
 
   const item = "flex min-h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] text-zinc-700 hover:bg-zinc-900/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.04]";

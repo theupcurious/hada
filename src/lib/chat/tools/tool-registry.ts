@@ -33,6 +33,10 @@ export const ALWAYS_ON_TOOL_NAMES: ReadonlySet<string> = new Set([
   "plan_task",
   "delegate_task",
   "render_card",
+  // To-dos only touch the user's own list, which the sidebar shows in every Space.
+  "add_todo",
+  "list_todos",
+  "complete_todo",
 ]);
 
 /** A tool the per-space allowlist can restrict (i.e. not an always-on core tool). */
