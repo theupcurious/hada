@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { KnowsSummary } from "@/components/settings/knows-summary";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useResolvedLocale } from "@/lib/hooks/use-resolved-locale";
@@ -244,6 +245,8 @@ export function MemoryTab() {
           {copy.subtitle}
         </p>
       </div>
+
+      <KnowsSummary />
 
       <Card>
         <details className="group">
@@ -523,8 +526,8 @@ const MEMORY_COPY: Record<
   }
 > = {
   en: {
-    title: "Memory",
-    subtitle: "Review and manage the facts and preferences Hada keeps across chats.",
+    title: "What Hada knows",
+    subtitle: "How you asked Hada to work, the wiki it keeps for you, and the facts it remembers across chats. Edit or delete anything here.",
     howMemoryWorks: "How memory works",
     memorySeparateFromChat: "Memory is separate from chat history.",
     memoryExplanationOne: "Memories are durable facts or preferences Hada can reuse across future conversations.",
@@ -561,7 +564,7 @@ const MEMORY_COPY: Record<
     confirmDeleteMemory: "Delete this memory?",
   },
   ko: {
-    title: "메모리",
+    title: "Hada가 아는 것",
     subtitle: "Hada가 대화 전반에서 유지하는 사실과 선호도를 관리하세요.",
     howMemoryWorks: "메모리 동작 방식",
     memorySeparateFromChat: "메모리는 채팅 기록과 분리되어 저장됩니다.",
@@ -599,7 +602,7 @@ const MEMORY_COPY: Record<
     confirmDeleteMemory: "이 메모리를 삭제할까요?",
   },
   ja: {
-    title: "メモリ",
+    title: "Hada が知っていること",
     subtitle: "Hada が会話をまたいで保持する事実や設定を管理します。",
     howMemoryWorks: "メモリの仕組み",
     memorySeparateFromChat: "メモリはチャット履歴とは別に保存されます。",
@@ -637,7 +640,7 @@ const MEMORY_COPY: Record<
     confirmDeleteMemory: "このメモリを削除しますか？",
   },
   zh: {
-    title: "记忆",
+    title: "Hada 了解的你",
     subtitle: "查看并管理 Hada 在跨会话中保留的事实与偏好。",
     howMemoryWorks: "记忆如何工作",
     memorySeparateFromChat: "记忆与聊天历史分开保存。",
