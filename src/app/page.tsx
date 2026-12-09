@@ -292,6 +292,21 @@ export default function Home() {
           </div>
         </section>
 
+        {/* Trust */}
+        <section aria-labelledby="trust-title" className="border-t border-zinc-900/[0.08] px-4 py-16 sm:px-6 sm:py-20">
+          <div className="mx-auto max-w-6xl">
+            <h2 id="trust-title" className="font-display text-3xl tracking-tight sm:text-4xl">{copy.trustTitle}</h2>
+            <ul className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+              {copy.trust.map((item) => (
+                <li key={item.title} className="border-t border-zinc-900/10 pt-4">
+                  <h3 className="text-lg font-semibold">{item.title}</h3>
+                  <p className="mt-1.5 text-zinc-600">{item.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Pricing */}
         <section id="pricing" className="scroll-mt-16 px-4 pb-16 sm:px-6 sm:pb-24">
           <div className="mx-auto grid max-w-6xl overflow-hidden rounded-xl border border-zinc-900/15 bg-white md:grid-cols-[1.2fr_repeat(3,1fr)]">

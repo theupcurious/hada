@@ -33,6 +33,8 @@ export interface LandingCopy {
   examples: LandingExample[];
   howTitle: string;
   how: Array<{ title: string; body: string }>;
+  trustTitle: string;
+  trust: Array<{ title: string; body: string }>;
   pricingTitle: string;
   tasksPerMonth: (n: string) => string;
   workflows: (n: number) => string;
@@ -95,6 +97,13 @@ const EN: LandingCopy = {
     { title: "Watch it work", body: "Each search, source and draft shows up as it happens. Anything risky, like sending an email, waits for your OK." },
     { title: "Keep it, or repeat it", body: "Results go to Docs with their sources. Turn any task into a workflow that runs every morning or every Monday." },
   ],
+  trustTitle: "Built to be trusted with your work",
+  trust: [
+    { title: "Nothing sends without your OK", body: "Emails and other actions wait on your Approvals page, even from Telegram or a workflow. You choose what Hada may do on its own." },
+    { title: "Every claim has a source", body: "Docs list the pages Hada read, with dates, and say which pages it couldn’t open." },
+    { title: "See what it remembers", body: "Your working style, wiki and saved memories sit on one page. Edit or delete anything." },
+    { title: "No ads. We never sell your data", body: "Hada is paid for by plans, not by your data. It doesn’t use your content to train its own models." },
+  ],
   pricingTitle: "Start free. Upgrade when it's doing real work.",
   tasksPerMonth: (n) => `${n} messages a month`,
   workflows: (n) => (n === 1 ? "1 scheduled workflow" : `${n} scheduled workflows`),
@@ -155,6 +164,13 @@ const KO: LandingCopy = {
     { title: "필요한 걸 말하세요", body: "한 문장이면 충분해요. 작업은 ‘일반’에서 시작하고, 프로젝트별 스페이스를 만들면 각각의 지침, 기억, 도구로 일해요." },
     { title: "일하는 과정을 보세요", body: "검색, 출처, 초안이 진행되는 대로 보여요. 메일 보내기처럼 위험한 작업은 승인을 기다려요." },
     { title: "저장하거나 반복하세요", body: "결과는 출처와 함께 문서에 저장돼요. 어떤 작업이든 매일 아침이나 매주 월요일에 실행되는 워크플로로 만들 수 있어요." },
+  ],
+  trustTitle: "믿고 맡길 수 있도록",
+  trust: [
+    { title: "승인 없이는 보내지 않아요", body: "이메일 같은 작업은 텔레그램이나 워크플로우에서 시작돼도 승인 페이지에서 기다려요. Hada가 스스로 할 일은 직접 정하세요." },
+    { title: "모든 내용에 출처가 있어요", body: "문서에는 Hada가 읽은 페이지와 날짜가 표시되고, 열지 못한 페이지도 알려줘요." },
+    { title: "기억하는 내용을 확인하세요", body: "작업 방식, 위키, 저장된 메모리를 한 페이지에서 보고 수정하거나 삭제할 수 있어요." },
+    { title: "광고 없음. 데이터를 팔지 않아요", body: "Hada는 요금제로 운영돼요. 내 콘텐츠로 자체 모델을 학습시키지 않아요." },
   ],
   pricingTitle: "무료로 시작하고, 실제로 일을 맡길 때 업그레이드하세요.",
   tasksPerMonth: (n) => `월 ${n}개 메시지`,
@@ -217,6 +233,13 @@ const JA: LandingCopy = {
     { title: "作業を見守る", body: "検索、出典、下書きが進むたびに表示されます。メール送信などのリスクのある操作は承認を待ちます。" },
     { title: "残す、または繰り返す", body: "結果は出典付きで文書に保存。どんなタスクも毎朝や毎週月曜に動くワークフローにできます。" },
   ],
+  trustTitle: "仕事を任せられる安心感",
+  trust: [
+    { title: "承認なしでは送信しません", body: "メールなどの操作は、Telegram やワークフローから始まっても承認ページで待機します。Hada が自分で行えることはあなたが決めます。" },
+    { title: "すべての内容に出典", body: "ドキュメントには Hada が読んだページと日付が載り、開けなかったページも明記されます。" },
+    { title: "覚えている内容が見える", body: "仕事のスタイル、Wiki、保存されたメモリを1ページで確認し、編集や削除ができます。" },
+    { title: "広告なし。データは売りません", body: "Hada はプランの料金で運営されています。あなたのコンテンツで独自モデルを学習させることはありません。" },
+  ],
   pricingTitle: "無料で始めて、本格的に任せるときにアップグレード。",
   tasksPerMonth: (n) => `月 ${n} メッセージ`,
   workflows: (n) => `定期ワークフロー ${n} 件`,
@@ -277,6 +300,13 @@ const ZH: LandingCopy = {
     { title: "说出你的需求", body: "一句话就够了。任务从“通用”开始；为项目创建空间后，Hada 会使用该空间的指令、记忆和工具。" },
     { title: "看它工作", body: "每次搜索、每个来源和草稿都会实时显示。发送邮件等有风险的操作会等待你的确认。" },
     { title: "保存或重复", body: "结果连同来源保存到文档。任何任务都能变成每天早上或每周一运行的工作流。" },
+  ],
+  trustTitle: "放心把工作交给它",
+  trust: [
+    { title: "未经你同意不会发送", body: "邮件等操作即使来自 Telegram 或工作流，也会在审批页面等你确认。Hada 能自行做什么由你决定。" },
+    { title: "每个结论都有来源", body: "文档会列出 Hada 读过的页面和日期，并注明哪些页面无法打开。" },
+    { title: "看得到它记住了什么", body: "你的工作方式、知识库和已保存的记忆都在一个页面，可随时编辑或删除。" },
+    { title: "没有广告，绝不出售数据", body: "Hada 靠订阅运营，不靠你的数据。不会用你的内容训练自己的模型。" },
   ],
   pricingTitle: "免费开始，真正派上用场时再升级。",
   tasksPerMonth: (n) => `每月 ${n} 条消息`,
