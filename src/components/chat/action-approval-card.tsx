@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { HadaMark } from "@/components/brand/hada-mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -49,12 +50,7 @@ export function ActionApprovalCard({ functionName, args, disabled, onDecision }:
       className="overflow-hidden rounded-2xl border border-amber-300/60 bg-amber-50/70 shadow-sm dark:border-amber-400/30 dark:bg-amber-400/5"
     >
       <div className="flex items-center gap-2 border-b border-amber-300/50 px-4 py-2.5 dark:border-amber-400/20">
-        <span
-          aria-hidden="true"
-          className="flex size-5 items-center justify-center rounded-full bg-amber-500/15 text-[11px] text-amber-700 dark:text-amber-300"
-        >
-          !
-        </span>
+        <HadaMark size={20} />
         <span className="text-sm font-medium text-amber-900 dark:text-amber-200">
           Approval needed
         </span>

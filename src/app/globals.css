@@ -253,11 +253,6 @@ html[data-theme="light"] .gradient-text {
   background: #9a3412;
 }
 
-.avatar-accent-ring {
-  background: #c2410c;
-  padding: 1.5px;
-}
-
 /* ── Bouncing dots (thinking indicator) ─────────────────── */
 .bounce-dots {
   display: inline-flex;
