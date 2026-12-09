@@ -22,14 +22,18 @@ It is a full-stack Next.js app with its own agent runtime. It does not use an ag
 ## Features
 
 - **Task-first chat** that streams over SSE, with a live log of what the assistant is searching and reading, and the sources behind each answer
+- **Morning briefing**: a one-line summary of the day with suggested next steps, built from your calendar, unread mail, approvals and workflow results. It's on the chat home and posted to your main thread each morning
+- **Approvals and permissions**: anything that acts for you can wait for your OK, whether it came from chat, Telegram or a workflow. Pending actions are listed on one page, and per-tool rules ("ask first", "allow", "off") live in Settings
+- **Needs you**: a sidebar list of approvals waiting, failed workflows, running tasks and your to-dos. Hada can add and tick off to-dos for you, and you can add them by hand
 - **Docs workspace**: a rich-text editor with folders, uploads and share links. Long answers are saved as documents
 - **Spaces**: assistants for specific topics, each with its own conversation, persona, instructions, scoped memory and tool allowlist
 - **Workflows**: scheduled automations that run as a Space's assistant and deliver to Telegram, with run history and a **Run now** button
-- **Long-term memory**: semantic recall over embeddings, with a text-search fallback
+- **Long-term memory**: semantic recall over embeddings, with a text-search fallback. "What Hada knows" in Settings shows your working style, wiki pages and memories in one place, with edit and delete
 - **Google integration**: Calendar, Gmail (sending needs human approval) and read-only Drive
 - **Telegram bot**: link an account with a deep link, then chat with live message edits
 - **Plans and billing**: usage metering, per-plan quotas and Stripe subscriptions
 - **Four languages** (English, Korean, Japanese, Chinese), with the reply language following the user's latest message
+- **A character to work with**: Hada appears as a haetae, a tiger or a moon rabbit, all from Korean folk art, chosen in Settings
 
 ## Architecture
 
@@ -41,7 +45,7 @@ flowchart LR
 
     PM["processMessage()<br/>quota · context · prompt"] --> AL["agentLoop()<br/>async generator"]
     AL <--> LLM["Provider registry<br/>OpenRouter · Anthropic · OpenAI<br/>Gemini · DeepSeek · Groq · …"]
-    AL <--> Tools["Tool registry<br/>search · fetch · docs · memory<br/>calendar · gmail · drive · schedule"]
+    AL <--> Tools["Tool registry<br/>search · fetch · docs · memory · to-dos<br/>calendar · gmail · drive · schedule"]
     Tools --> Policy{"Permission policy<br/>allow · confirm · deny"}
 
     PM <--> DB[("Supabase Postgres<br/>RLS on every table")]
@@ -56,7 +60,8 @@ There is more detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - **Self-contained agent runtime.** The agent loop ([`agent-loop.ts`](src/lib/chat/agent-loop.ts)) handles tool execution, planning, delegation to sub-agents and output sanitisation. It works with nine LLM providers through one registry ([`providers.ts`](src/lib/chat/providers.ts)).
 - **Long conversations stay coherent.** Threads are split into topic segments, each with a summary and its own durable artifacts. Context is retrieved by rank, not by plain recency.
-- **Safe by default with untrusted content.** Any URL the model picks goes through an SSRF guard ([`safe-url.ts`](src/lib/net/safe-url.ts)) that resolves DNS and re-checks every redirect. Output from external tools is wrapped as untrusted, and side-effecting tools such as sending email need explicit approval.
+- **Safe by default with untrusted content.** Any URL the model picks goes through an SSRF guard ([`safe-url.ts`](src/lib/net/safe-url.ts)) that resolves DNS and re-checks every redirect. Output from external tools is wrapped as untrusted, and side-effecting tools such as sending email need explicit approval. Once a run has read an email or web page, even tools the user set to "allow" go back to asking first, so planted instructions can't act on their own.
+- **Outside text stays out of the model.** The morning briefing quotes mail subjects and calendar titles, so it's built from a template, posted without a model call, and kept out of model context. Every quoted string is escaped so it can't become a link.
 - **Secrets fail closed.** The cron, Telegram and Stripe endpoints refuse requests when their secret is missing. OAuth tokens are encrypted at rest ([`secrets.ts`](src/lib/crypto/secrets.ts)), rate limits run as an atomic Postgres function, and plan quotas are checked before every run.
 - **One way to run a workflow.** Scheduled runs and manual **Run now** share a single execution path, guarded by an atomic database claim, so a workflow can't run twice at once.
 - **Documented threat model.** [docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md) lists each finding from a whole-app review and how it was fixed.

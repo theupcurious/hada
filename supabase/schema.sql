@@ -1331,3 +1331,64 @@ $$;
 
 -- END 026_billing.sql
 
+-- ====================================================================
+-- BEGIN 027_briefing_posts.sql
+-- ====================================================================
+-- One row per user per local day once the morning briefing has been handled
+-- (posted, or skipped because there was nothing to report). Claimed before
+-- posting, so a deleted briefing isn't posted again and overlapping cron runs
+-- can't post twice. Written only by the service role.
+
+create table if not exists public.briefing_posts (
+  user_id uuid not null references public.users(id) on delete cascade,
+  day date not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, day)
+);
+
+alter table public.briefing_posts enable row level security;
+
+-- END 027_briefing_posts.sql
+
+-- ====================================================================
+-- BEGIN 028_todos.sql
+-- ====================================================================
+-- To-dos: things the user means to do, saved by the assistant (add_todo) or
+-- from the sidebar. Open ones are listed under "Needs you" and in the morning
+-- briefing. Different from scheduled_tasks, which run at a set time.
+
+create table if not exists public.todos (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.users(id) on delete cascade,
+  -- The Space it was added in; NULL = General. Kept if the Space is deleted.
+  project_id uuid references public.projects(id) on delete set null,
+  title text not null check (char_length(title) between 1 and 200),
+  due_on date,
+  source text not null default 'web',
+  completed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_todos_user_open on public.todos (user_id, completed_at, created_at desc);
+
+alter table public.todos enable row level security;
+
+create policy "Users can read own todos"
+  on public.todos for select
+  using (auth.uid() = user_id);
+
+create policy "Users can create own todos"
+  on public.todos for insert
+  with check (auth.uid() = user_id);
+
+create policy "Users can update own todos"
+  on public.todos for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create policy "Users can delete own todos"
+  on public.todos for delete
+  using (auth.uid() = user_id);
+
+-- END 028_todos.sql
+

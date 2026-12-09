@@ -100,6 +100,8 @@ If you are upgrading an existing database, apply SQL files from `supabase/migrat
 24. `024_rate_limits_and_share_expiry.sql` — `rate_limits` table + `check_rate_limit` RPC, `document_shares.expires_at`. Until applied, rate limiting logs an error and allows requests.
 25. `025_usage_events.sql` — usage ledger, `get_usage_summary` RPC, and a trigger that stops users changing their own `tier`. **Apply before deploying the quota code:** plan quotas fail closed, so until it's applied every non-admin chat, Telegram message, and workflow run is refused.
 26. `026_billing.sql` — Stripe billing columns on `users` (`stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `current_period_end`) and a wider guard trigger so users can't edit them. Apply before turning billing on.
+27. `027_briefing_posts.sql` — one row per user per local day once the morning briefing is handled. Until applied, the cron posts no morning briefings (the briefing card on the chat home still works).
+28. `028_todos.sql` — the `todos` table behind "Needs you" and the `add_todo` tools. Until applied, everyone simply has no to-dos.
 
 Notes:
 

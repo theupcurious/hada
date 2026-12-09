@@ -14,6 +14,15 @@ All routes live under `src/app/api/`. Unless noted, routes require a signed-in S
 - `DELETE /api/conversations` — clear the current conversation and its web run activity
 - `POST /api/messages/[id]/feedback` — thumbs up / down
 
+## Home, approvals and to-dos
+
+- `GET /api/briefing` — today's briefing: calendar, unread mail, approvals waiting, workflow results and open to-dos
+- `GET /api/approvals` — actions waiting for approval from any source (web, Telegram, workflows)
+- `GET /api/runs/active` — what Hada is working on right now, for the sidebar
+- `GET /api/needs-you` — open to-dos and workflows whose latest run failed, for the sidebar's "Needs you" section (database only)
+- `GET|POST /api/todos` — open to-dos; add one by hand
+- `PATCH|DELETE /api/todos/[id]` — complete or reopen (`{ done }`), or delete
+
 ## Documents
 
 - `GET|POST /api/documents`, `GET|PATCH|DELETE /api/documents/[id]`
