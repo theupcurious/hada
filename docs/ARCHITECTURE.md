@@ -260,6 +260,15 @@ Workflows are recurring/one-time automations — the user-facing proactivity sur
 - **History**: each run tags `agent_runs.metadata.scheduled_task_id`, powering per-workflow run history; Space cards and Activity filter on `agent_runs.metadata.project_id`.
 - **Surfaces**: `/workflows` (active workflows first, then the template gallery; create/edit/pause/resume/delete + Run now), and `POST /api/dashboard/tasks/[id]/run` (Run now — authenticates user-scoped, executes service-role).
 
+### 10. To-dos and "Needs you"
+
+To-dos are things the user means to do with no set time; unlike workflows, nothing runs. They live in `todos` (migration 028, own-row RLS).
+
+- **Tools** (`src/lib/chat/tools/todos.ts`): `add_todo` (title, optional `due_on`; saved in the current Space), `list_todos`, `complete_todo`. `add_todo` is in `escalateAfterUntrusted`, so after outside content is read this turn it asks first, and a to-do can't be planted by an email or page. The `schedule_task` description points the model at `add_todo` when no time is given.
+- **Sidebar** (`src/components/app/needs-you.tsx`): the "Needs you" section lists approvals waiting, workflows whose latest run in the last day failed (`latestFailures`), what's running, and open to-dos with a checkbox, a remove button and an inline "Add a to-do" field. Data comes from `GET /api/needs-you` (database only, no Google calls) and reloads on focus, on `TODOS_CHANGED_EVENT`, and when a chat reply finishes. `POST /api/todos` and `PATCH`/`DELETE /api/todos/[id]` change to-dos.
+- **Briefing**: open to-dos (at most 5, due-dated first) appear on the briefing card and in the posted morning briefing, with titles passed through `plain()`; the headline adds "N to-dos are due." for ones due today or overdue in the user's zone.
+- **Before migration 028**: every read returns no to-dos and the tools say to-dos aren't set up, so nothing breaks.
+
 ## UI Architecture
 
 ### Navigation shell

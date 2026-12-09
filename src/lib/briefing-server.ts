@@ -3,6 +3,7 @@ import { ensureValidGoogleToken } from "@/lib/google/tokens";
 import { listCalendarEvents } from "@/lib/google/calendar";
 import { searchMessages } from "@/lib/google/gmail";
 import { listPendingApprovals } from "@/lib/approvals-server";
+import { listOpenTodos } from "@/lib/todos-server";
 import { getOrCreateConversation, saveMessage } from "@/lib/db/conversations";
 import {
   briefingHasContent,
@@ -32,8 +33,8 @@ function zoneFromSettings(settings: unknown): string {
 }
 
 /**
- * Today's calendar, unread mail, approvals waiting and workflow results from
- * the last day. Every query is scoped to `userId`, so this is safe with the
+ * Today's calendar, unread mail, approvals waiting, workflow results from
+ * the last day and open to-dos. Every query is scoped to `userId`, so this is safe with the
  * admin client. Each part fails on its own.
  */
 export async function buildBriefing(supabase: SupabaseClient, userId: string, now: Date, rawZone?: string): Promise<Briefing> {
@@ -46,7 +47,7 @@ export async function buildBriefing(supabase: SupabaseClient, userId: string, no
 
   const token = await ensureValidGoogleToken(userId, supabase).catch(() => null);
 
-  const [events, emails, approvals, workflows] = await Promise.all([
+  const [events, emails, approvals, workflows, todos] = await Promise.all([
     token
       ? listCalendarEvents(token, { timeMin: start.toISOString(), timeMax: end.toISOString(), maxResults: 10 })
         .then((items): BriefingEvent[] => items.map((item) => {
@@ -68,6 +69,7 @@ export async function buildBriefing(supabase: SupabaseClient, userId: string, no
       : Promise.resolve(null),
     listPendingApprovals(supabase, userId).then((items) => items.length).catch(() => 0),
     loadWorkflowResults(supabase, userId, now).catch(() => []),
+    listOpenTodos(supabase, userId, 5).catch(() => []),
   ]);
 
   return {
@@ -77,6 +79,7 @@ export async function buildBriefing(supabase: SupabaseClient, userId: string, no
     emails,
     approvals,
     workflows,
+    todos: todos.map((todo) => ({ id: todo.id, title: todo.title, dueOn: todo.dueOn })),
   };
 }
 

@@ -7,7 +7,7 @@ import type { ToolManifest } from "@/lib/chat/tools/tool-registry";
 export const scheduleTaskManifest: ToolManifest = {
   name: "schedule_task",
   displayName: "Schedule Task",
-  description: "Create one-time or recurring scheduled tasks for reminders/briefings/follow-ups.",
+  description: "Create one-time or recurring scheduled tasks for reminders/briefings/follow-ups that run at a set time. For something the user needs to do with no exact time, use add_todo instead.",
   category: "system",
   riskLevel: "medium",
   parameters: {

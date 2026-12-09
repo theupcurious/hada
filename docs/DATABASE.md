@@ -39,6 +39,7 @@ Current migration chain:
 25. `025_usage_events.sql` — `usage_events` ledger (one `run` row per assistant run, plus tokens/cost per LLM call, embedding, and web search), `get_usage_summary` RPC for quota checks, `guard_user_tier_change` trigger (only the service role can change `users.tier`)
 26. `026_billing.sql` — Stripe billing columns on `users` (written only by the Stripe webhook) and `guard_user_tier_change` widened to block user edits to them
 27. `027_briefing_posts.sql` — `briefing_posts` (one row per user per local day once the morning briefing is handled), service role only
+28. `028_todos.sql` — `todos` (the user's to-dos, shown under "Needs you" in the sidebar and in the morning briefing), own-row RLS
 
 ## High-Level Relationships
 
@@ -325,6 +326,19 @@ Claimed by `postMorningBriefings` (`src/lib/briefing-server.ts`, run from `/api/
 - `created_at`
 - Primary key `(user_id, day)`
 
+### `todos`
+
+Things the user means to do. Added by the assistant with `add_todo` or from the sidebar, completed with `complete_todo` or the sidebar checkbox. Open ones (`completed_at` null) are listed under "Needs you" in the sidebar and in the morning briefing. Unlike `scheduled_tasks`, nothing runs at a set time. Until this migration is applied the app treats every user as having no to-dos.
+
+- `id`
+- `user_id` (FK → `users.id`, `on delete cascade`)
+- `project_id` (nullable FK → `projects.id`, `on delete set null`; null = General)
+- `title` (1–200 characters)
+- `due_on` (`date`, nullable)
+- `source` (`web`, `telegram`, `scheduled`, or `sidebar` when added by hand)
+- `completed_at` (null while open)
+- `created_at`
+
 ### `usage_events`
 
 Usage ledger: one row per call that spends platform money. Written by `recordUsage` (`src/lib/usage/meter.ts`) via the service role; users can select their own rows. Attribution comes from an AsyncLocalStorage context opened by `processMessage`, so fire-and-forget work (memory extraction, segment summaries, follow-ups) is attributed too.
@@ -426,6 +440,7 @@ RLS is enabled on:
 - `rate_limits` (no policies — service role only)
 - `usage_events` (select own rows; inserts via service role only)
 - `briefing_posts` (no policies — service role only)
+- `todos`
 
 Service-role server paths (cron/webhooks/background processing) bypass user RLS where appropriate.
 

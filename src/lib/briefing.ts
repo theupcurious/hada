@@ -1,5 +1,7 @@
 /** Shapes and helpers for the morning briefing on the chat home (GET /api/briefing). */
 
+import { dueLabel } from "@/lib/todos";
+
 export interface BriefingEvent {
   id: string;
   title: string;
@@ -23,6 +25,13 @@ export interface BriefingWorkflowResult {
   preview: string;
 }
 
+export interface BriefingTodo {
+  id: string;
+  title: string;
+  /** "YYYY-MM-DD", or null. */
+  dueOn: string | null;
+}
+
 export interface Briefing {
   timezone: string;
   google: "connected" | "not_connected" | "error";
@@ -32,6 +41,8 @@ export interface Briefing {
   emails: BriefingEmail[] | null;
   approvals: number;
   workflows: BriefingWorkflowResult[];
+  /** Open to-dos, due-dated first (at most 5). */
+  todos: BriefingTodo[];
 }
 
 function partsInZone(date: Date, timeZone: string) {
@@ -81,9 +92,9 @@ export function eventTime(iso: string | null, timeZone: string, locale?: string)
   }
 }
 
-/** False when there's nothing to say: no Google data, approvals or workflow results. */
+/** False when there's nothing to say: no Google data, approvals, workflow results or to-dos. */
 export function briefingHasContent(briefing: Briefing): boolean {
-  return briefing.events !== null || briefing.emails !== null || briefing.approvals > 0 || briefing.workflows.length > 0;
+  return briefing.events !== null || briefing.emails !== null || briefing.approvals > 0 || briefing.workflows.length > 0 || briefing.todos.length > 0;
 }
 
 function plural(count: number, one: string, many: string): string {
@@ -119,6 +130,11 @@ export function briefingHeadline(briefing: Briefing, now: Date, locale?: string)
     const single = waiting.length === 1 && /^1 /.test(waiting[0]);
     sentences.push(`${list.charAt(0).toUpperCase()}${list.slice(1)} ${single ? "is" : "are"} waiting.`);
   }
+
+  // To-dos due today or overdue, by the user's calendar date.
+  const today = localDate(now, briefing.timezone);
+  const due = briefing.todos.filter((todo) => todo.dueOn && todo.dueOn <= today).length;
+  if (due > 0) sentences.push(due === 1 ? "1 to-do is due." : `${due} to-dos are due.`);
 
   return sentences.length ? sentences.join(" ") : null;
 }
@@ -168,6 +184,15 @@ export function briefingMarkdown(briefing: Briefing, now: Date, locale = "en-US"
 
   if (briefing.approvals > 0) {
     lines.push(`[${briefing.approvals === 1 ? "1 action is" : `${briefing.approvals} actions are`} waiting for your approval](/approvals)`, "");
+  }
+
+  if (briefing.todos.length > 0) {
+    const today = localDate(now, briefing.timezone);
+    lines.push("**To-dos**");
+    for (const todo of briefing.todos) {
+      lines.push(`- ${plain(todo.title)}${todo.dueOn ? ` (${dueLabel(todo.dueOn, today, undefined, locale)})` : ""}`);
+    }
+    lines.push("");
   }
 
   if (briefing.workflows.length > 0) {

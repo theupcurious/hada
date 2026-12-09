@@ -42,6 +42,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Activity, ArrowRight, Calendar, FileText, FolderKanban, History, Mail, PenLine, Plus, Search, Settings2, Sparkles, Square } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { TODOS_CHANGED_EVENT } from "@/lib/todos";
 import { useEffect, useState, useRef, useCallback, useMemo, Suspense, type MutableRefObject } from "react";
 
 interface Message {
@@ -685,6 +686,12 @@ function ChatPageContent() {
   const [greetingText, setGreetingText] = useState("Hello");
   const [isLoadingHistory, setIsLoadingHistory] = useState(true);
   const [recentRuns, setRecentRuns] = useState<RecentRunSummary[]>([]);
+  // A reply may have added or ticked off to-dos; have the sidebar reload them.
+  const wasLoadingRef = useRef(false);
+  useEffect(() => {
+    if (wasLoadingRef.current && !isLoading) window.dispatchEvent(new Event(TODOS_CHANGED_EVENT));
+    wasLoadingRef.current = isLoading;
+  }, [isLoading]);
   // Seed the active space synchronously from ?project=<id> so the switcher's
   // selection matches the thread that loads on a deep link from the first
   // render. The name-fetch effect fills in the display name.

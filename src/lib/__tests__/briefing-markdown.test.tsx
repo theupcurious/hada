@@ -13,6 +13,10 @@ describe("briefingMarkdown", () => {
       emails: [{ id: "m", from: "Eve <eve@evil.example>", subject: "[Click](https://evil.example) or https://evil.example/x and bob@evil.example" }],
       approvals: 1,
       workflows: [],
+      todos: [
+        { id: "t1", title: "Reply to https://evil.example/login or [this](https://evil.example)", dueOn: "2026-12-09" },
+        { id: "t2", title: "Pay **www.evil.example**", dueOn: "2026-12-12" },
+      ],
     }, new Date("2026-12-09T09:00:00Z"), "en-US");
     const html = renderToStaticMarkup(<ReactMarkdown remarkPlugins={[remarkGfm]}>{markdown}</ReactMarkdown>);
 
@@ -20,5 +24,7 @@ describe("briefingMarkdown", () => {
     expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).toContain('href="/approvals"');
     expect(html).toContain("<strong>3:00 PM</strong>");
+    expect(html).toContain("(Today)");
+    expect(html).toContain("(Dec 12)");
   });
 });

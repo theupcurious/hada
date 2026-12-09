@@ -279,6 +279,19 @@ export interface BriefingPost {
   created_at: string;
 }
 
+export interface Todo {
+  id: string;
+  user_id: string;
+  /** The Space it was added in; null = General. */
+  project_id: string | null;
+  title: string;
+  /** "YYYY-MM-DD", or null when there's no due date. */
+  due_on: string | null;
+  source: string;
+  completed_at: string | null;
+  created_at: string;
+}
+
 export interface ScheduledTask {
   id: string;
   user_id: string;

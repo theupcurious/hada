@@ -55,6 +55,9 @@ const TOOL_LABELS: Record<string, ToolLabel> = {
 
   schedule_task: { present: "Scheduling a task", past: "Scheduled a task", category: "tasks" },
   plan_task: { present: "Planning the steps", past: "Planned the steps", category: "tasks" },
+  add_todo: { present: "Adding a to-do", past: "Added a to-do", category: "tasks" },
+  list_todos: { present: "Checking your to-dos", past: "Checked your to-dos", category: "tasks" },
+  complete_todo: { present: "Ticking off a to-do", past: "Ticked off a to-do", category: "tasks" },
 
   delegate_task: { present: "Research agent working", past: "Used a research agent", category: "agent" },
   mcp_call: { present: "Using a connected tool", past: "Used a connected tool", category: "other" },

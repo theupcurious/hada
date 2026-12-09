@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarDays, CircleCheck, Inbox, Workflow } from "lucide-react";
-import { briefingHeadline, briefingSuggestions, eventTime, upcomingEvents, type Briefing } from "@/lib/briefing";
+import { CalendarDays, CircleCheck, ListTodo, Inbox, Workflow } from "lucide-react";
+import { briefingHeadline, briefingSuggestions, eventTime, localDate, upcomingEvents, type Briefing } from "@/lib/briefing";
+import { dueLabel } from "@/lib/todos";
 import { cn } from "@/lib/utils";
 
 interface WelcomeBriefingProps {
@@ -13,8 +14,8 @@ interface WelcomeBriefingProps {
 }
 
 /**
- * Today at a glance on the chat home: calendar, unread mail, approvals waiting
- * and recent workflow results. Renders nothing until there is something real.
+ * Today at a glance on the chat home: calendar, unread mail, approvals waiting,
+ * open to-dos and recent workflow results. Renders nothing until there is something real.
  */
 export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
   const [briefing, setBriefing] = useState<Briefing | null>(null);
@@ -30,7 +31,7 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
         if (cancelled || !data) return;
         const now = new Date();
         setLoadedAt(now);
-        setBriefing({ ...data, events: data.events ? upcomingEvents(data.events, now) : null });
+        setBriefing({ ...data, events: data.events ? upcomingEvents(data.events, now) : null, todos: Array.isArray(data.todos) ? data.todos : [] });
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -45,7 +46,7 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
   const upcoming = briefing.events ?? [];
   const hasCalendar = briefing.events !== null;
   const hasMail = briefing.emails !== null;
-  const nothing = !hasCalendar && !hasMail && briefing.approvals === 0 && briefing.workflows.length === 0;
+  const nothing = !hasCalendar && !hasMail && briefing.approvals === 0 && briefing.workflows.length === 0 && briefing.todos.length === 0;
 
   if (nothing) {
     return briefing.google === "not_connected" ? (
@@ -58,6 +59,7 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
 
   const headline = briefingHeadline(briefing, loadedAt);
   const suggestions = briefingSuggestions(briefing, loadedAt);
+  const today = localDate(loadedAt, briefing.timezone);
 
   return (
     <section aria-label="Today" className={cn("w-full overflow-hidden rounded-lg border border-zinc-200 bg-white text-left dark:border-zinc-800 dark:bg-zinc-900", className)}>
@@ -127,6 +129,24 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
           )}
         </div>
       </div>
+
+      {briefing.todos.length > 0 && (
+        <div className="border-t border-zinc-100 px-4 py-3 dark:border-zinc-800">
+          <h2 className="flex items-center gap-2 text-xs font-medium text-zinc-600 dark:text-zinc-400"><ListTodo className="h-3.5 w-3.5" aria-hidden />To-dos</h2>
+          <ul className="mt-2 flex flex-col gap-1.5">
+            {briefing.todos.map((todo) => (
+              <li key={todo.id} className="flex min-w-0 gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate text-zinc-900 dark:text-zinc-100">{todo.title}</span>
+                {todo.dueOn && (
+                  <span className={cn("shrink-0 text-xs tabular-nums", todo.dueOn <= today ? "font-medium text-brand-700 dark:text-brand-300" : "text-zinc-500 dark:text-zinc-400")}>
+                    {dueLabel(todo.dueOn, today)}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {briefing.workflows.length > 0 && (
         <div className="border-t border-zinc-100 px-4 py-3 dark:border-zinc-800">

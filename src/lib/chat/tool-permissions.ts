@@ -44,7 +44,8 @@ export const DEFAULT_POLICY: PermissionPolicy = {
   maxCallsPerTool: {
     delegate_task: 3,
   },
-  escalateAfterUntrusted: ["schedule_task", "create_calendar_event", "update_calendar_event"],
+  // add_todo too: a to-do planted by an email would sit in the sidebar and the morning post.
+  escalateAfterUntrusted: ["schedule_task", "create_calendar_event", "update_calendar_event", "add_todo"],
 };
 
 /**

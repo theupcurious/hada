@@ -33,7 +33,7 @@ describe("senderName", () => {
 });
 
 function makeBriefing(overrides: Partial<Briefing> = {}): Briefing {
-  return { timezone: "Asia/Singapore", google: "connected", events: [], emails: [], approvals: 0, workflows: [], ...overrides };
+  return { timezone: "Asia/Singapore", google: "connected", events: [], emails: [], approvals: 0, workflows: [], todos: [], ...overrides };
 }
 
 // 09:00 in Singapore.
@@ -64,6 +64,25 @@ describe("briefingHeadline", () => {
     const empty = makeBriefing({ google: "not_connected", events: null, emails: null });
     expect(briefingHeadline(empty, NOW)).toBeNull();
     expect(briefingHasContent(empty)).toBe(false);
+  });
+});
+
+describe("briefingHeadline with to-dos", () => {
+  it("counts only to-dos due today or overdue in the user's zone", () => {
+    // NOW is 9 Dec in Singapore (still 8 Dec in parts of the US).
+    const briefing = makeBriefing({
+      events: null,
+      emails: null,
+      todos: [
+        { id: "1", title: "Renew passport", dueOn: "2026-12-08" },
+        { id: "2", title: "Send Alex the intro", dueOn: "2026-12-09" },
+        { id: "3", title: "Book flights", dueOn: "2026-12-10" },
+        { id: "4", title: "Read the board deck", dueOn: null },
+      ],
+    });
+    expect(briefingHeadline(briefing, NOW, "en-US")).toBe("2 to-dos are due.");
+    expect(briefingHasContent(makeBriefing({ events: null, emails: null, todos: [{ id: "4", title: "x", dueOn: null }] }))).toBe(true);
+    expect(briefingHeadline(makeBriefing({ events: null, emails: null, todos: [{ id: "4", title: "x", dueOn: null }] }), NOW)).toBeNull();
   });
 });
 

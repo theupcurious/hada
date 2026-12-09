@@ -23,6 +23,14 @@ import { createMcpCallTool, mcpCallManifest } from "@/lib/chat/tools/mcp-call";
 import { createSearchDocumentsTool, searchDocumentsManifest } from "@/lib/chat/tools/search-documents";
 import { createDeleteDocumentTool, deleteDocumentManifest } from "@/lib/chat/tools/delete-document";
 import {
+  addTodoManifest,
+  completeTodoManifest,
+  createAddTodoTool,
+  createCompleteTodoTool,
+  createListTodosTool,
+  listTodosManifest,
+} from "@/lib/chat/tools/todos";
+import {
   createGmailTools,
   gmailSearchManifest,
   gmailReadManifest,
@@ -57,6 +65,9 @@ registry.register({ manifest: updateDocumentManifest, create: createUpdateDocume
 registry.register({ manifest: mcpCallManifest, create: createMcpCallTool });
 registry.register({ manifest: searchDocumentsManifest, create: createSearchDocumentsTool });
 registry.register({ manifest: deleteDocumentManifest, create: createDeleteDocumentTool });
+registry.register({ manifest: addTodoManifest, create: createAddTodoTool });
+registry.register({ manifest: listTodosManifest, create: createListTodosTool });
+registry.register({ manifest: completeTodoManifest, create: createCompleteTodoTool });
 
 // Register Gmail tools (share the google integration + OAuth token)
 registry.register({
