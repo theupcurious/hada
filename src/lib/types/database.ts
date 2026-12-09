@@ -135,7 +135,7 @@ export interface UnreadSourceInfo {
 
 export interface MessageMetadata {
   source?: MessageSource;
-  type?: "compaction";
+  type?: "compaction" | "briefing";
   thinking?: string;
   runId?: string;
   retrieval?: {

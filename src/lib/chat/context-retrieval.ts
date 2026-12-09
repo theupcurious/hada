@@ -396,7 +396,7 @@ export async function retrieveRankedConversationContext(
       created_at: string;
     }> | null }).data ?? [])
       .filter((row) => row.role === "user" || row.role === "assistant")
-      .filter((row) => ((row.metadata || {}) as MessageMetadata).type !== "compaction");
+      .filter((row) => { const type = ((row.metadata || {}) as MessageMetadata).type; return type !== "compaction" && type !== "briefing"; });
 
   for (const row of activeRecentRows) {
     candidates.push({

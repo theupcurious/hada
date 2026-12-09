@@ -29,13 +29,18 @@ import type {
   ScheduleBlock,
   ScheduleViewCardPayload,
 } from "@/lib/types/cards";
+import { Send, Sun, Workflow } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+
+/** Where a message came from, when it wasn't typed here in the web chat. */
+export type ChatMessageOrigin = "telegram" | "scheduled" | "briefing";
 
 export interface ChatMessageRowMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
+  origin?: ChatMessageOrigin;
   backgroundJob?: {
     id: string;
     status: "queued" | "running" | "completed" | "failed" | "timeout";
@@ -98,6 +103,23 @@ function isCalendarEventData(value: unknown): value is CalendarEventCardData {
   );
 }
 
+
+const ORIGIN_LABELS: Record<ChatMessageOrigin, { label: string; icon: typeof Send }> = {
+  telegram: { label: "via Telegram", icon: Send },
+  scheduled: { label: "From a workflow", icon: Workflow },
+  briefing: { label: "Morning briefing", icon: Sun },
+};
+
+/** Small marker above messages that arrived from Telegram, a workflow or the morning briefing. */
+function OriginLabel({ origin }: { origin: ChatMessageOrigin }) {
+  const { label, icon: Icon } = ORIGIN_LABELS[origin];
+  return (
+    <p className="!mt-0 flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400">
+      <Icon className="h-3 w-3" aria-hidden />
+      {label}
+    </p>
+  );
+}
 
 function UserMessageContent({ content }: { content: string }) {
   return (
@@ -258,6 +280,8 @@ export function ChatMessageRow({
 
       {/* Content */}
       <div className="min-w-0 flex-1 pt-1 space-y-3" style={{ minWidth: 0 }}>
+        {message.origin ? <OriginLabel origin={message.origin} /> : null}
+
         {/* Live work log while streaming; the collapsible trace once finished */}
         {message.role === "assistant" && message.isStreaming ? (
           <WorkLog traces={message.traceEvents ?? []} pills={pills} />
@@ -418,6 +442,7 @@ export function ChatMessageRow({
                 feedbackValue={message.feedback?.value}
                 isLong={isLong}
                 isPersisted={!message.isFinalizing}
+                canRegenerate={message.origin !== "briefing"}
                 onCopy={handleCopy}
                 onRegenerate={handleRegenerate}
                 onFeedback={handleFeedback}

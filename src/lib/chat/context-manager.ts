@@ -102,7 +102,7 @@ export async function assembleConversationContext(options: {
 
   const rawMessages = recentRows.filter((message) => {
     const metadata = (message.metadata || {}) as MessageMetadata;
-    return metadata.type !== "compaction";
+    return metadata.type !== "compaction" && metadata.type !== "briefing";
   });
 
   // Keep messages chronological for the model.
@@ -303,7 +303,8 @@ function groupCompactionRuns(chunkRows: CompactionMessageRow[]): CompactionRun[]
 
   for (const message of chunkRows) {
     const metadata = (message.metadata || {}) as MessageMetadata;
-    if (metadata.type === "compaction") {
+    // Briefings quote outside mail and calendar text, so they never reach a summary.
+    if (metadata.type === "compaction" || metadata.type === "briefing") {
       continue;
     }
 

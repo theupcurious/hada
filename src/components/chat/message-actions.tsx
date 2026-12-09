@@ -8,6 +8,8 @@ export function MessageActions(props: {
   feedbackValue?: "up" | "down";
   isLong?: boolean;
   isPersisted?: boolean;
+  /** False hides Regenerate and feedback (e.g. a posted briefing, which no prompt produced). */
+  canRegenerate?: boolean;
   onCopy: () => void;
   onRegenerate: () => void;
   onFeedback: (value: "up" | "down") => void;
@@ -51,6 +53,7 @@ export function MessageActions(props: {
       )}
       {props.isPersisted !== false && (
         <>
+          {props.canRegenerate !== false && (<>
           <Button
             type="button"
             size="icon-sm"
@@ -80,6 +83,7 @@ export function MessageActions(props: {
           >
             <ThumbsDown className="h-3.5 w-3.5" />
           </Button>
+          </>)}
           <Button
             type="button"
             size="icon-sm"

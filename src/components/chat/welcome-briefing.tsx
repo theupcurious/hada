@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, CircleCheck, Inbox, Workflow } from "lucide-react";
-import type { Briefing } from "@/lib/briefing";
+import { briefingHeadline, briefingSuggestions, eventTime, upcomingEvents, type Briefing } from "@/lib/briefing";
 import { cn } from "@/lib/utils";
 
 interface WelcomeBriefingProps {
@@ -12,21 +12,14 @@ interface WelcomeBriefingProps {
   className?: string;
 }
 
-function eventTime(iso: string | null, timeZone: string): string {
-  if (!iso) return "All day";
-  try {
-    return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", timeZone });
-  } catch {
-    return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  }
-}
-
 /**
  * Today at a glance on the chat home: calendar, unread mail, approvals waiting
  * and recent workflow results. Renders nothing until there is something real.
  */
 export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
   const [briefing, setBriefing] = useState<Briefing | null>(null);
+  // When the briefing was loaded; the headline and chips are worked out against it.
+  const [loadedAt, setLoadedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,10 +28,9 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
       .then((r) => (r.ok ? r.json() : null))
       .then((data: Briefing | null) => {
         if (cancelled || !data) return;
-        // Hide meetings that ended more than half an hour ago.
-        const cutoff = Date.now() - 30 * 60 * 1000;
-        const events = data.events?.filter((event) => event.allDay || !event.start || Date.parse(event.start) >= cutoff) ?? null;
-        setBriefing({ ...data, events });
+        const now = new Date();
+        setLoadedAt(now);
+        setBriefing({ ...data, events: data.events ? upcomingEvents(data.events, now) : null });
       })
       .catch(() => {})
       .finally(() => { if (!cancelled) setLoading(false); });
@@ -48,7 +40,7 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
   if (loading) {
     return <div aria-hidden className={cn("h-28 w-full animate-pulse rounded-lg bg-zinc-200/50 dark:bg-zinc-800/50", className)} />;
   }
-  if (!briefing) return null;
+  if (!briefing || !loadedAt) return null;
 
   const upcoming = briefing.events ?? [];
   const hasCalendar = briefing.events !== null;
@@ -64,8 +56,26 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
     ) : null;
   }
 
+  const headline = briefingHeadline(briefing, loadedAt);
+  const suggestions = briefingSuggestions(briefing, loadedAt);
+
   return (
     <section aria-label="Today" className={cn("w-full overflow-hidden rounded-lg border border-zinc-200 bg-white text-left dark:border-zinc-800 dark:bg-zinc-900", className)}>
+      {headline && (
+        <div className="border-b border-zinc-100 px-4 py-3.5 dark:border-zinc-800">
+          <p className="text-[15px] font-semibold leading-snug text-zinc-950 dark:text-zinc-50">{headline}</p>
+          {suggestions.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {suggestions.map((suggestion) => (
+                <button key={suggestion} type="button" onClick={() => onAsk(suggestion)}
+                  className="rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:border-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-200 dark:hover:border-brand-800 dark:hover:bg-brand-950/30 dark:hover:text-brand-300">
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {briefing.approvals > 0 && (
         <Link href="/approvals" className="flex items-center gap-2.5 border-b border-zinc-100 bg-brand-50 px-4 py-2.5 text-sm text-brand-900 hover:bg-brand-100 dark:border-zinc-800 dark:bg-brand-950/40 dark:text-brand-100 dark:hover:bg-brand-950/60">
           <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />
@@ -95,10 +105,6 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
               ))}
             </ul>
           )}
-          {hasCalendar && upcoming.length > 0 && (
-            <button type="button" onClick={() => onAsk("Prepare me for today's meetings: who's attending, what I should know, and anything I need to send beforehand.")}
-              className="mt-3 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">Prepare me for these</button>
-          )}
         </div>
 
         <div className="px-4 py-3">
@@ -118,10 +124,6 @@ export function WelcomeBriefing({ onAsk, className }: WelcomeBriefingProps) {
                 </li>
               ))}
             </ul>
-          )}
-          {hasMail && briefing.emails!.length > 0 && (
-            <button type="button" onClick={() => onAsk("Go through my unread email from the last day: tell me what needs a reply and draft the replies for me to approve.")}
-              className="mt-3 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">Triage and draft replies</button>
           )}
         </div>
       </div>

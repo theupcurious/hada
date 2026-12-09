@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { processQueuedBackgroundJobs } from "@/lib/background-jobs";
+import { postMorningBriefings } from "@/lib/briefing-server";
 import { executeWorkflow, WorkflowBusyError } from "@/lib/workflows/execute-workflow";
 import { verifySharedSecret } from "@/lib/auth/shared-secret";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -76,10 +77,18 @@ export async function POST(request: NextRequest) {
     console.error("Background job processing failed", error);
   }
 
+  let postedBriefings = 0;
+  try {
+    postedBriefings = await postMorningBriefings(supabase, now);
+  } catch (error) {
+    console.error("Morning briefings failed", error);
+  }
+
   return NextResponse.json({
     ok: true,
     processed,
     processedBackgroundJobs,
+    postedBriefings,
     due: dueTasks.length,
     timestamp: now.toISOString(),
   });

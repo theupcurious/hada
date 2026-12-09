@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayBoundsInZone, senderName } from "@/lib/briefing";
+import { briefingHasContent, briefingHeadline, briefingMarkdown, briefingSuggestions, dayBoundsInZone, localHour, senderName, type Briefing } from "@/lib/briefing";
 
 describe("dayBoundsInZone", () => {
   it("finds local midnight to midnight in the user's zone", () => {
@@ -29,5 +29,66 @@ describe("senderName", () => {
     expect(senderName('"Jane Doe" <jane@example.com>')).toBe("Jane Doe");
     expect(senderName("Sam <sam@example.com>")).toBe("Sam");
     expect(senderName("ops@example.com")).toBe("ops@example.com");
+  });
+});
+
+function makeBriefing(overrides: Partial<Briefing> = {}): Briefing {
+  return { timezone: "Asia/Singapore", google: "connected", events: [], emails: [], approvals: 0, workflows: [], ...overrides };
+}
+
+// 09:00 in Singapore.
+const NOW = new Date("2026-12-09T01:00:00Z");
+
+describe("briefingHeadline", () => {
+  it("leads with the next meeting, skipping ones already over", () => {
+    const briefing = makeBriefing({
+      events: [
+        { id: "a", title: "Standup", start: "2026-12-09T00:00:00Z", allDay: false, link: null },
+        { id: "b", title: "Design review", start: "2026-12-09T05:00:00Z", allDay: false, link: null },
+      ],
+      emails: [{ id: "m", from: "Jane", subject: "Hi" }],
+      approvals: 2,
+    });
+    expect(briefingHeadline(briefing, NOW, "en-US")).toBe("Your next meeting is Design review at 1:00 PM. 1 unread email and 2 approvals are waiting.");
+  });
+
+  it("falls back to all-day events, then an empty calendar", () => {
+    const allDay = makeBriefing({ events: [{ id: "h", title: "Public holiday", start: null, allDay: true, link: null }] });
+    expect(briefingHeadline(allDay, NOW)).toBe("Today: Public holiday.");
+    expect(briefingHeadline(makeBriefing(), NOW)).toBe("Nothing else on your calendar today.");
+  });
+
+  it("says 5+ when the inbox query hit its limit, and is null with nothing to report", () => {
+    const emails = Array.from({ length: 5 }, (_, i) => ({ id: String(i), from: "x", subject: "y" }));
+    expect(briefingHeadline(makeBriefing({ events: null, emails }), NOW)).toBe("5+ unread emails are waiting.");
+    const empty = makeBriefing({ google: "not_connected", events: null, emails: null });
+    expect(briefingHeadline(empty, NOW)).toBeNull();
+    expect(briefingHasContent(empty)).toBe(false);
+  });
+});
+
+describe("briefingSuggestions", () => {
+  it("offers prep and triage only when there's something to act on", () => {
+    expect(briefingSuggestions(makeBriefing(), NOW)).toEqual([]);
+    const busy = makeBriefing({
+      events: [{ id: "b", title: "Review", start: "2026-12-09T05:00:00Z", allDay: false, link: null }],
+      emails: [{ id: "m", from: "Jane", subject: "Hi" }],
+    });
+    expect(briefingSuggestions(busy, NOW)).toEqual(["Prepare me for today's meetings", "Triage my unread email and draft replies"]);
+  });
+});
+
+describe("briefingMarkdown", () => {
+  it("escapes markdown in outside text so a subject can't become a link", () => {
+    const markdown = briefingMarkdown(makeBriefing({ events: null, emails: [{ id: "m", from: "Eve", subject: "[Click](https://evil.example)" }] }), NOW);
+    expect(markdown).toContain("\\[Click\\]\\(https://evil.example\\)");
+    expect(markdown).not.toContain("[Click](");
+  });
+});
+
+describe("localHour", () => {
+  it("reads the hour in the user's zone", () => {
+    expect(localHour(NOW, "Asia/Singapore")).toBe(9);
+    expect(localHour(NOW, "UTC")).toBe(1);
   });
 });

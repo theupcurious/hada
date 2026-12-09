@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useHealthStatus } from "@/lib/hooks/use-health-status";
 import { type TraceEvent, type ThinkingEvent } from "@/components/chat/agent-trace";
 import { AccountMenu } from "@/components/chat/account-menu";
-import { ChatMessageRow } from "@/components/chat/chat-message-row";
+import { ChatMessageRow, type ChatMessageOrigin } from "@/components/chat/chat-message-row";
 import { ArtifactMobileSheet, ArtifactPanel, type ArtifactData } from "@/components/chat/artifact-panel";
 import { SaveToDocModal } from "@/components/chat/save-to-doc-modal";
 import { AttachedDocChips, type AttachedDoc } from "@/components/chat/doc-attach-picker";
@@ -48,6 +48,7 @@ interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  origin?: ChatMessageOrigin;
   backgroundJob?: {
     id: string;
     status: "queued" | "running" | "completed" | "failed" | "timeout";
@@ -88,6 +89,8 @@ interface ApiMessage {
   role: "user" | "assistant";
   content: string;
   metadata: {
+    source?: unknown;
+    type?: unknown;
     thinking?: string;
     cards?: ChatCard[];
     backgroundJob?: {
@@ -652,6 +655,14 @@ const FINALIZATION_RECOVERY_INTERVAL_MS = 500;
 // the conversation directly. 6h spans a normal gap (lunch, meetings) without
 // treating yesterday's thread as "current".
 const SPACE_STALE_AFTER_MS = 6 * 60 * 60 * 1000;
+/** Telegram, workflow and briefing messages get a marker in the thread. */
+function messageOrigin(metadata: ApiMessage["metadata"]): ChatMessageOrigin | undefined {
+  if (metadata?.type === "briefing") return "briefing";
+  if (metadata?.source === "telegram") return "telegram";
+  if (metadata?.source === "scheduled") return "scheduled";
+  return undefined;
+}
+
 function isRecentlyActive(messages: { created_at?: string }[]): boolean {
   const last = messages[messages.length - 1];
   if (!last?.created_at) return false;
@@ -794,6 +805,7 @@ function ChatPageContent() {
     id: msg.id,
     role: msg.role,
     content: msg.content,
+    origin: messageOrigin(msg.metadata),
     thinking: msg.metadata?.thinking,
     cards: msg.metadata?.cards,
     confirmation: msg.metadata?.confirmation?.pending
