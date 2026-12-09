@@ -46,7 +46,7 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
-/** The avatar the signed-in user picked (tiger until they choose). */
+/** The avatar the signed-in user picked (the haetae until they choose). */
 export function useAssistantAvatar(): AssistantAvatarId {
   return useSyncExternalStore(subscribe, () => current, () => DEFAULT_ASSISTANT_AVATAR);
 }
@@ -87,25 +87,28 @@ function HaetaeHead() {
   );
 }
 
-function CraneHead() {
-  const neck = "fill-[#3b2418] dark:fill-[#4a3226] dark:stroke-[#8a7d71]";
+function RabbitHead() {
+  const fur = "#fffaf3";
+  const pink = "#f4a688";
+  const outline = "stroke-[#cbbfb2] dark:stroke-[#8a7d71]";
   return (
     <>
-      <path d="M7.5 28 C7.6 21 9.2 15.4 12.4 12 L16.6 12.2 C15.2 16.4 14.4 21.6 15 28 Z" strokeWidth={0.7} className={cn(neck, "stroke-transparent")} />
-      <ellipse cx="14.6" cy="9.6" rx="5.4" ry="4.4" fill="#fffaf3" strokeWidth={0.8} className="stroke-[#cbbfb2] dark:stroke-[#8a7d71]" />
-      <path d="M11.6 11.6 C13.8 12.8 17 12.6 19.6 11.3 L18.6 13.4 C15.8 14.6 13 14.2 11.8 12.9 Z" className="fill-[#3b2418] dark:fill-[#4a3226]" />
-      <path d="M10.8 6.9 C11.6 4.9 15.6 4.5 17.2 6.4 C15.4 7.3 12.6 7.5 10.8 6.9 Z" fill="#c2410c" />
-      <path d="M19.4 8.9 L27 10.9 L19.6 11.5 Z" fill="#a8946f" stroke="#a8946f" strokeWidth={0.5} strokeLinejoin="round" />
-      <circle cx="16.8" cy="9.3" r="0.95" fill={INK} />
+      <rect x="8.2" y="1.2" width="4.6" height="12" rx="2.3" transform="rotate(-10 10.5 7)" fill={fur} strokeWidth={0.9} className={outline} />
+      <rect x="9.4" y="3" width="2.2" height="8" rx="1.1" transform="rotate(-10 10.5 7)" fill={pink} />
+      <rect x="15.2" y="1.2" width="4.6" height="12" rx="2.3" transform="rotate(10 17.5 7)" fill={fur} strokeWidth={0.9} className={outline} />
+      <rect x="16.4" y="3" width="2.2" height="8" rx="1.1" transform="rotate(10 17.5 7)" fill={pink} />
+      <ellipse cx="14" cy="17.6" rx="8.6" ry="7.8" fill={fur} strokeWidth={0.9} className={outline} />
+      <ellipse cx="9.4" cy="19.8" rx="1.6" ry="1" fill={pink} opacity={0.85} /><ellipse cx="18.6" cy="19.8" rx="1.6" ry="1" fill={pink} opacity={0.85} />
+      <circle cx="11" cy="17" r="1.15" fill={INK} /><circle cx="17" cy="17" r="1.15" fill={INK} />
+      <path d="M13.1 19.3 H14.9 L14 20.3 Z" fill="#d9603a" stroke="#d9603a" strokeWidth={0.5} strokeLinejoin="round" />
     </>
   );
 }
 
-const HEADS: Record<AssistantAvatarId, { draw: () => ReactElement; viewBox: string; name: string }> = {
-  tiger: { draw: TigerHead, viewBox: "0 0 28 28", name: "Tiger" },
-  haetae: { draw: HaetaeHead, viewBox: "0 0 28 28", name: "Haetae" },
-  // The crane's head sits high and to the right; crop in so it fills the avatar.
-  crane: { draw: CraneHead, viewBox: "7.5 2.5 20 20", name: "Crane" },
+const HEADS: Record<AssistantAvatarId, { draw: () => ReactElement; viewBox: string }> = {
+  haetae: { draw: HaetaeHead, viewBox: "0 0 28 28" },
+  tiger: { draw: TigerHead, viewBox: "0 0 28 28" },
+  rabbit: { draw: RabbitHead, viewBox: "0 0 28 28" },
 };
 
 interface AvatarArtProps {
