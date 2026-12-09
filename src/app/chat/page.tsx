@@ -21,6 +21,7 @@ import { FirstRunSetup, type FirstRunSetupValues } from "@/components/chat/first
 import { WelcomeHome, type WelcomeSpaceIdentity } from "@/components/chat/welcome-home";
 import { WelcomeSpacesStrip } from "@/components/chat/welcome-spaces-strip";
 import { CommandPalette, type CommandItem } from "@/components/chat/command-palette";
+import { WelcomeBriefing } from "@/components/chat/welcome-briefing";
 import { OPEN_COMMAND_EVENT } from "@/components/app/app-sidebar";
 import type { WelcomeStarterAction } from "@/components/chat/welcome-starter-actions";
 import type { WelcomeRecentDocItem } from "@/components/chat/welcome-recent-docs";
@@ -3016,6 +3017,7 @@ function ChatPageContent() {
                         subtitle={welcomeSubtitle}
                         spaceIdentity={welcomeSpaceIdentity}
                         spacesStrip={welcomeSpacesStrip}
+                        briefing={welcomeSpaceIdentity ? undefined : <WelcomeBriefing onAsk={(prompt) => void sendMessage(prompt)} />}
                         starterActions={welcomeStarterActions}
                         continueRow={welcomeContinueRow}
                         recentDocs={

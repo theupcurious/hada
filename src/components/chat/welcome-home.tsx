@@ -28,6 +28,8 @@ export interface WelcomeHomeProps {
   spaceIdentity?: WelcomeSpaceIdentity | null;
   /** Optional "Your Spaces" strip, rendered under the starter actions (General only). */
   spacesStrip?: ReactNode;
+  /** Today's briefing (General only), shown above the starter actions. */
+  briefing?: ReactNode;
   className?: string;
 }
 
@@ -42,6 +44,7 @@ export function WelcomeHome({
   statusLine,
   spaceIdentity,
   spacesStrip,
+  briefing,
   className,
 }: WelcomeHomeProps) {
   const titleId = "welcome-home-title";
@@ -92,8 +95,10 @@ export function WelcomeHome({
           </p>
         </div>
 
+        {briefing ? <div className="mt-8 w-full sm:mt-10">{briefing}</div> : null}
+
         {starterActions.length > 0 ? (
-          <div className="mt-8 w-full sm:mt-10">
+          <div className={cn("w-full", briefing ? "mt-5" : "mt-8 sm:mt-10")}>
             <WelcomeStarterActions actions={starterActions} />
           </div>
         ) : null}
