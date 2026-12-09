@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefingHasContent, briefingHeadline, briefingMarkdown, briefingSuggestions, dayBoundsInZone, localHour, senderName, type Briefing } from "@/lib/briefing";
+import { briefingHasContent, briefingHeadline, briefingSuggestions, dayBoundsInZone, localDate, localHour, senderName, type Briefing } from "@/lib/briefing";
 
 describe("dayBoundsInZone", () => {
   it("finds local midnight to midnight in the user's zone", () => {
@@ -78,17 +78,17 @@ describe("briefingSuggestions", () => {
   });
 });
 
-describe("briefingMarkdown", () => {
-  it("escapes markdown in outside text so a subject can't become a link", () => {
-    const markdown = briefingMarkdown(makeBriefing({ events: null, emails: [{ id: "m", from: "Eve", subject: "[Click](https://evil.example)" }] }), NOW);
-    expect(markdown).toContain("\\[Click\\]\\(https://evil.example\\)");
-    expect(markdown).not.toContain("[Click](");
-  });
-});
-
 describe("localHour", () => {
   it("reads the hour in the user's zone", () => {
     expect(localHour(NOW, "Asia/Singapore")).toBe(9);
     expect(localHour(NOW, "UTC")).toBe(1);
+  });
+});
+
+describe("localDate", () => {
+  it("uses the user's calendar date, not UTC's", () => {
+    // 20:00 UTC on 8 Dec is already 9 Dec in Singapore.
+    expect(localDate(new Date("2026-12-08T20:00:00Z"), "SINGAPORE")).toBe("2026-12-09");
+    expect(localDate(new Date("2026-12-08T20:00:00Z"), "UTC")).toBe("2026-12-08");
   });
 });

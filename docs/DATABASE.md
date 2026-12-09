@@ -38,6 +38,7 @@ Current migration chain:
 24. `024_rate_limits_and_share_expiry.sql` — `rate_limits` table + `check_rate_limit` RPC (per-user fixed-window limiter), `document_shares.expires_at`
 25. `025_usage_events.sql` — `usage_events` ledger (one `run` row per assistant run, plus tokens/cost per LLM call, embedding, and web search), `get_usage_summary` RPC for quota checks, `guard_user_tier_change` trigger (only the service role can change `users.tier`)
 26. `026_billing.sql` — Stripe billing columns on `users` (written only by the Stripe webhook) and `guard_user_tier_change` widened to block user edits to them
+27. `027_briefing_posts.sql` — `briefing_posts` (one row per user per local day once the morning briefing is handled), service role only
 
 ## High-Level Relationships
 
@@ -315,6 +316,15 @@ Per-run telemetry used by dashboard/activity.
 - `metadata` — JSONB; carries `project_id` (the Space this run belongs to) and, for a workflow run, `scheduled_task_id`. No schema change: Activity filters by Space and builds per-workflow history from these.
 - `created_at`
 
+### `briefing_posts`
+
+Claimed by `postMorningBriefings` (`src/lib/briefing-server.ts`, run from `/api/cron`) before it posts the morning briefing into a user's General thread, so each user gets at most one per local day: a deleted briefing isn't posted again and overlapping cron runs can't double-post. Users with nothing to report are claimed too, so they aren't re-checked every tick. Without this table the cron posts no briefings.
+
+- `user_id` (FK → `users.id`, `on delete cascade`)
+- `day` (`date`, the user's local calendar date)
+- `created_at`
+- Primary key `(user_id, day)`
+
 ### `usage_events`
 
 Usage ledger: one row per call that spends platform money. Written by `recordUsage` (`src/lib/usage/meter.ts`) via the service role; users can select their own rows. Attribution comes from an AsyncLocalStorage context opened by `processMessage`, so fire-and-forget work (memory extraction, segment summaries, follow-ups) is attributed too.
@@ -415,6 +425,7 @@ RLS is enabled on:
 - `projects`
 - `rate_limits` (no policies — service role only)
 - `usage_events` (select own rows; inserts via service role only)
+- `briefing_posts` (no policies — service role only)
 
 Service-role server paths (cron/webhooks/background processing) bypass user RLS where appropriate.
 

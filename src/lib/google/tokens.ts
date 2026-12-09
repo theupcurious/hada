@@ -73,44 +73,58 @@ export function isTokenExpired(expiresAt: Date): boolean {
   return expiresAt.getTime() - bufferMs < now.getTime();
 }
 
+/** Google said the refresh token is no longer valid (revoked or expired). */
+class GoogleTokenRevokedError extends Error {}
+
 /**
- * Refresh an expired Google access token
+ * Refresh an access token. Returns null on any failure; use
+ * `refreshGoogleTokenOrThrow` to tell a revoked token from a transient error.
  */
 export async function refreshGoogleToken(
   refreshToken: string
 ): Promise<{ accessToken: string; expiresAt: Date } | null> {
   try {
-    const response = await fetch(GOOGLE_OAUTH_CONFIG.tokenUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        client_id: GOOGLE_OAUTH_CONFIG.clientId,
-        client_secret: GOOGLE_OAUTH_CONFIG.clientSecret,
-        refresh_token: refreshToken,
-        grant_type: "refresh_token",
-      }),
-    });
-
-    if (!response.ok) {
-      console.error("Failed to refresh Google token:", await response.text());
-      return null;
-    }
-
-    const data = await response.json();
-
-    const expiresAt = new Date();
-    expiresAt.setSeconds(expiresAt.getSeconds() + data.expires_in);
-
-    return {
-      accessToken: data.access_token,
-      expiresAt,
-    };
+    return await refreshGoogleTokenOrThrow(refreshToken);
   } catch (error) {
     console.error("Error refreshing Google token:", error);
     return null;
   }
+}
+
+/** Throws GoogleTokenRevokedError for invalid_grant, a plain Error for anything else. */
+async function refreshGoogleTokenOrThrow(
+  refreshToken: string
+): Promise<{ accessToken: string; expiresAt: Date }> {
+  const response = await fetch(GOOGLE_OAUTH_CONFIG.tokenUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/x-www-form-urlencoded",
+    },
+    body: new URLSearchParams({
+      client_id: GOOGLE_OAUTH_CONFIG.clientId,
+      client_secret: GOOGLE_OAUTH_CONFIG.clientSecret,
+      refresh_token: refreshToken,
+      grant_type: "refresh_token",
+    }),
+  });
+
+  if (!response.ok) {
+    const body = await response.text();
+    if ((response.status === 400 || response.status === 401) && body.includes("invalid_grant")) {
+      throw new GoogleTokenRevokedError(body);
+    }
+    throw new Error(`Google token refresh failed (${response.status}): ${body}`);
+  }
+
+  const data = await response.json();
+
+  const expiresAt = new Date();
+  expiresAt.setSeconds(expiresAt.getSeconds() + data.expires_in);
+
+  return {
+    accessToken: data.access_token,
+    expiresAt,
+  };
 }
 
 /**
@@ -161,11 +175,20 @@ export async function ensureValidGoogleToken(
   }
 
   // Token is expired, refresh it
-  const refreshed = await refreshGoogleToken(tokens.refreshToken);
+  let refreshed: { accessToken: string; expiresAt: Date } | null = null;
+  try {
+    refreshed = await refreshGoogleTokenOrThrow(tokens.refreshToken);
+  } catch (error) {
+    // Only a revoked token disconnects Google; a network error or Google
+    // outage just means no token this time.
+    if (!(error instanceof GoogleTokenRevokedError)) {
+      console.error("Error refreshing Google token:", error);
+      return null;
+    }
+  }
 
   if (!refreshed) {
-    // Refresh failed - token likely revoked
-    // Mark integration as disconnected by deleting it
+    // Token revoked: mark the integration disconnected by deleting it
     const supabase = supabaseClient ?? (await createClient());
     await supabase
       .from("integrations")

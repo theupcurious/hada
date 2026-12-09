@@ -271,6 +271,14 @@ export interface TelegramLinkToken {
   created_at: string;
 }
 
+/** Marks the morning briefing as handled for a user's local day (027_briefing_posts). */
+export interface BriefingPost {
+  user_id: string;
+  /** Local calendar date, "YYYY-MM-DD". */
+  day: string;
+  created_at: string;
+}
+
 export interface ScheduledTask {
   id: string;
   user_id: string;

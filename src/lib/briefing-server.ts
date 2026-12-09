@@ -9,6 +9,7 @@ import {
   briefingMarkdown,
   briefingSuggestions,
   dayBoundsInZone,
+  localDate,
   localHour,
   senderName,
   type Briefing,
@@ -116,8 +117,12 @@ async function loadWorkflowResults(supabase: SupabaseClient, userId: string, now
 /**
  * Post today's briefing into each recently active user's General thread, once
  * per local day, on the first cron tick between 07:00 and 11:00 their time.
- * Built from a template (no model call, no quota). At most `limit` users are
- * posted per tick; later ticks pick up the rest.
+ * Each (user, day) is claimed in briefing_posts first, so a briefing the user
+ * deleted isn't posted again, overlapping ticks can't double-post, and users
+ * with nothing to report aren't retried every tick. Built from a template (no
+ * model call, no quota). At most `limit` users are handled per tick; later
+ * ticks pick up the rest. Runs after workflows in the cron request, so a slow
+ * tick may leave some for the next one.
  */
 export async function postMorningBriefings(admin: SupabaseClient, now: Date, limit = 10): Promise<number> {
   const since = new Date(now.getTime() - ACTIVE_WITHIN_MS).toISOString();
@@ -127,29 +132,39 @@ export async function postMorningBriefings(admin: SupabaseClient, now: Date, lim
 
   const { data: users } = await admin.from("users").select("id, settings").in("id", userIds);
   const due = ((users ?? []) as Array<{ id: string; settings: unknown }>)
-    .map((user) => ({ id: user.id, zone: zoneFromSettings(user.settings) }))
-    .filter(({ zone }) => {
-      const hour = localHour(now, dayBoundsInZone(now, zone).timeZone);
-      return hour >= POST_FROM_HOUR && hour < POST_UNTIL_HOUR;
-    });
+    .map((user) => {
+      const zone = zoneFromSettings(user.settings);
+      return { id: user.id, zone, day: localDate(now, zone), hour: localHour(now, dayBoundsInZone(now, zone).timeZone) };
+    })
+    .filter(({ hour }) => hour >= POST_FROM_HOUR && hour < POST_UNTIL_HOUR);
+  if (!due.length) return 0;
+
+  // Skip anyone already handled today (local days differ, so match per user).
+  const { data: claimed, error: claimedError } = await admin
+    .from("briefing_posts")
+    .select("user_id, day")
+    .in("user_id", due.map((user) => user.id))
+    .in("day", [...new Set(due.map((user) => user.day))]);
+  if (claimedError) {
+    // Most likely migration 027 hasn't been applied; post nothing rather than risk repeats.
+    console.error("Morning briefings skipped: can't read briefing_posts", claimedError.message);
+    return 0;
+  }
+  const done = new Set(((claimed ?? []) as Array<{ user_id: string; day: string }>).map((row) => `${row.user_id}:${row.day}`));
 
   let posted = 0;
-  for (const user of due) {
-    if (posted >= limit) break;
+  for (const user of due.filter((candidate) => !done.has(`${candidate.id}:${candidate.day}`)).slice(0, limit)) {
     try {
-      const conversation = await getOrCreateConversation(admin, user.id, null);
-      const { start } = dayBoundsInZone(now, user.zone);
-      const { count } = await admin
-        .from("messages")
-        .select("id", { count: "exact", head: true })
-        .eq("conversation_id", conversation.id)
-        .contains("metadata", { type: "briefing" })
-        .gte("created_at", start.toISOString());
-      if ((count ?? 0) > 0) continue;
+      const { data: claim, error: claimError } = await admin
+        .from("briefing_posts")
+        .upsert({ user_id: user.id, day: user.day }, { onConflict: "user_id,day", ignoreDuplicates: true })
+        .select("user_id");
+      if (claimError || !claim?.length) continue; // another tick got there first
 
       const briefing = await buildBriefing(admin, user.id, now, user.zone);
       if (!briefingHasContent(briefing)) continue;
 
+      const conversation = await getOrCreateConversation(admin, user.id, null);
       await saveMessage(admin, conversation.id, "assistant", briefingMarkdown(briefing, now), {
         source: "scheduled",
         type: "briefing",

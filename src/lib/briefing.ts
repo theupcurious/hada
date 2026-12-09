@@ -138,7 +138,9 @@ export function briefingSuggestions(briefing: Briefing, now: Date): string[] {
 function plain(text: string, max = 90): string {
   const flat = text.replace(/\s+/g, " ").trim();
   const cut = flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
-  return cut.replace(/([\\`*_[\]()<>#!|~])/g, "\\$1");
+  // Invisible word joiners around ":", "." and "@" stops GFM autolinking bare
+  // URLs and emails (escapes don't: autolinks are found after they're resolved).
+  return cut.replace(/([\\`*_[\]()<>#!|~])/g, "\\$1").replace(/([:.@])/g, "\u2060$1\u2060");
 }
 
 /** The briefing as the markdown body of the assistant message posted to General. */
@@ -187,4 +189,10 @@ export function localHour(now: Date, timeZone: string): number {
   } catch {
     return now.getUTCHours();
   }
+}
+
+/** "2026-12-09": the calendar date of `now` in `timeZone`. */
+export function localDate(now: Date, timeZone: string): string {
+  const { year, month, day } = partsInZone(now, dayBoundsInZone(now, timeZone).timeZone);
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
