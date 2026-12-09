@@ -93,6 +93,8 @@ export interface UserSettings {
   working_style?: WorkingStyleSettings;
   assistant_preferences?: AssistantPreferenceSettings;
   welcome_state?: WelcomeStateSettings;
+  /** Which character stands for Hada in chat: "tiger" (default), "haetae" or "crane". */
+  assistant_avatar?: string;
   [key: string]: unknown;
 }
 

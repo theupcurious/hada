@@ -4,7 +4,7 @@ import { MessageError } from "@/components/chat/message-error";
 import { isChatFailure } from "@/lib/chat/user-facing-error";
 import { useState, useMemo } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { HadaMark } from "@/components/brand/hada-mark";
+import { AssistantAvatar } from "@/components/brand/assistant-avatar";
 import { CalendarEventCard } from "@/components/chat/calendar-event-card";
 import { DataTableCard } from "@/components/chat/data-table-card";
 import { SmartCard } from "@/components/chat/smart-cards";
@@ -265,7 +265,7 @@ export function ChatMessageRow({
       {/* Avatar */}
       {message.role === "assistant" ? (
         <div className="flex h-8 w-8 shrink-0 items-center justify-center">
-          <HadaMark size={30} label="Hada" />
+          <AssistantAvatar size={30} label="Hada" />
         </div>
       ) : (
         <Avatar className="h-8 w-8 shrink-0">

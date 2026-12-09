@@ -8,6 +8,13 @@ import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { createClient } from "@/lib/supabase/client";
 import { PERSONAS } from "@/lib/chat/personas";
+import { AssistantAvatarArt } from "@/components/brand/assistant-avatar";
+import {
+  ASSISTANT_AVATARS,
+  ASSISTANT_AVATAR_CHANGED_EVENT,
+  normalizeAssistantAvatar,
+  type AssistantAvatarId,
+} from "@/lib/assistant-avatar";
 import {
   OPENROUTER_DEFAULT_REASONING_MODEL,
   getOpenRouterReasoningCapabilities,
@@ -70,6 +77,8 @@ export function AccountTab() {
   const [locale, setLocale] = useState<AppLocale>("en");
   const [timezone, setTimezone] = useState("");
   const [persona, setPersona] = useState<string>("default");
+  const [avatarSaving, setAvatarSaving] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState<string | null>(null);
   const [customInstructions, setCustomInstructions] = useState<string>("");
   const [writingStyle, setWritingStyle] = useState<WritingStyle | "">("");
   const [recommendationStyle, setRecommendationStyle] = useState<RecommendationStyle | "">("");
@@ -264,6 +273,19 @@ export function AccountTab() {
 
     setProfile((current) => (current ? { ...current, settings: nextSettings } : current));
     return true;
+  }
+
+  // Saved as soon as it's picked; open chat views switch through the event.
+  async function chooseAssistantAvatar(avatar: AssistantAvatarId) {
+    if (!profile || avatarSaving) return;
+    const previous = normalizeAssistantAvatar(profile.settings.assistant_avatar);
+    if (avatar === previous) return;
+    setAvatarSaving(true);
+    setAvatarMessage(null);
+    const saved = await persistSettings({ ...(profile.settings || {}), assistant_avatar: avatar });
+    if (saved) window.dispatchEvent(new CustomEvent(ASSISTANT_AVATAR_CHANGED_EVENT, { detail: avatar }));
+    setAvatarMessage(saved ? null : "Couldn't save your choice. Try again.");
+    setAvatarSaving(false);
   }
 
   async function saveRegionalPreferences() {
@@ -869,6 +891,42 @@ export function AccountTab() {
                 Separate items with commas or new lines.
               </p>
             </div>
+          </div>
+
+          <div>
+            <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Hada&apos;s avatar</h3>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              Shown next to Hada&apos;s replies and on approval cards. Saved as soon as you pick one.
+            </p>
+            <div role="radiogroup" aria-label="Hada's avatar" className="mt-4 grid gap-2 sm:grid-cols-3">
+              {ASSISTANT_AVATARS.map((avatar) => {
+                const selected = normalizeAssistantAvatar(profile?.settings.assistant_avatar) === avatar.id;
+                return (
+                  <button
+                    key={avatar.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => void chooseAssistantAvatar(avatar.id)}
+                    disabled={!profile || avatarSaving}
+                    className={`flex flex-col items-center gap-2 rounded-lg border p-3 text-center transition-all ${
+                      selected
+                        ? "border-brand-500 bg-brand-50 shadow-sm dark:border-brand-400 dark:bg-brand-950/30"
+                        : "border-zinc-200 hover:border-zinc-300 dark:border-zinc-700 dark:hover:border-zinc-600"
+                    }`}
+                  >
+                    <AssistantAvatarArt avatar={avatar.id} size={40} />
+                    <span>
+                      <span className={`block text-sm font-medium ${selected ? "text-brand-700 dark:text-brand-300" : "text-zinc-900 dark:text-zinc-100"}`}>
+                        {avatar.name}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{avatar.description}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {avatarMessage && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{avatarMessage}</p>}
           </div>
 
           <div>
